@@ -98,4 +98,33 @@ class PointsTest extends TestCase
         $this->assertSame(0, $points->expire($customerId, $warn, '2021-01-31 23:59:59'));
         $this->assertSame(100, $points->expire($customerId, $warn, $announced));
     }
+
+    /**
+     * The expiry pass selects a customer only while points are left of the due gains: not once they were spent or
+     * expired, even with a positive balance from recent gains; with warnings, only gains announced by then count.
+     */
+    #[DataFixture(CustomerFixture::class, as: 'spent')]
+    #[DataFixture(CustomerFixture::class, as: 'left')]
+    public function testExpirySelectsOnlyCustomersWithPointsLeftToExpire(): void
+    {
+        $storage = DataFixtureStorageManager::getStorage();
+        [$spent, $left] = [(int) $storage->get('spent')->getId(), (int) $storage->get('left')->getId()];
+        $points = Bootstrap::getObjectManager()->get(Points::class);
+        $old = ['comment' => 'Welcome', 'created_at' => '2020-01-01 00:00:00'];
+        $cutoff = '2021-01-01 00:00:00';
+        foreach ([$spent, $left] as $customerId) {
+            $points->add($customerId, 100, Points::ADJUST, $old);
+            $points->add($customerId, 50, Points::ADJUST, ['comment' => 'Recent']);
+        }
+        $points->spend($spent, 100, Points::SPEND, ['order_number' => '1']);
+        $points->spend($left, 30, Points::SPEND, ['order_number' => '2']);
+
+        $selected = $points->getCustomersWithGainsBefore($cutoff);
+        $this->assertNotContains($spent, $selected, 'Old gain spent, balance from recent gains: nothing expires.');
+        $this->assertContains($left, $selected);
+        $this->assertNotContains($left, $points->getCustomersWithGainsBefore($cutoff, false, '2021-01-01 00:00:00'));
+        $this->assertSame(70, $points->expire($left, $cutoff));
+        $this->assertNotContains($left, $points->getCustomersWithGainsBefore($cutoff), 'Expired once: not again.');
+        $this->assertSame(50, $points->getBalance($left));
+    }
 }

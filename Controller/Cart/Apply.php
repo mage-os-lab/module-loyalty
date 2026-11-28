@@ -12,7 +12,7 @@ use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Message\ManagerInterface;
 
 /**
- * Sets how many loyalty points the cart spends (0 or "remove" = none). The total collector caps the number.
+ * Sets how many loyalty points the cart spends (0, or "remove" without a number = none), capped like REST.
  * Then goes back to the cart, or to the checkout the form was posted from (parameter "checkout").
  */
 class Apply implements HttpPostActionInterface
@@ -39,13 +39,22 @@ class Apply implements HttpPostActionInterface
     public function execute()
     {
         $quote = $this->checkoutSession->getQuote();
-        $points = $this->request->getParam('remove') ? 0 : max(0, (int) $this->request->getParam('loyalty_points'));
+        // the form with points in use sends "remove" and no number (the field is disabled); a number sent wins
+        $asked = $this->request->getParam('loyalty_points');
+        $points = $asked === null && $this->request->getParam('remove') ? 0 : max(0, (int) $asked);
 
         try {
             $used = $this->cartPoints->apply($quote, $points);
-            $this->messages->addSuccessMessage(
-                $used ? __('%1 loyalty points are used on this order.', $used) : __('Loyalty points were removed.')
-            );
+            if (!$used) {
+                $this->messages->addSuccessMessage(__('Loyalty points were removed.'));
+            } elseif ($used < $points) {
+                $this->messages->addSuccessMessage(__(
+                    '%1 loyalty points are used on this order: the most your balance and this order allow.',
+                    $used
+                ));
+            } else {
+                $this->messages->addSuccessMessage(__('%1 loyalty points are used on this order.', $used));
+            }
         } catch (LocalizedException $e) {
             $this->messages->addErrorMessage($e->getMessage());
         }

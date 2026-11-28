@@ -36,7 +36,9 @@ class CartPoints
         if (!$quote->getId() || !$quote->getCustomerId()) {
             throw new LocalizedException(__('Please sign in and add a product to your cart to use your points.'));
         }
-        $quote->setData('loyalty_points', $points);
+        // the checkout session hands over a cart whose totals are already collected: collect them again, or the
+        // points would be kept as asked for, without the caps of the loyalty total
+        $quote->setData('loyalty_points', $points)->setTotalsCollectedFlag(false);
         $this->quoteRepository->save($quote->collectTotals());
         $used = (int) $quote->getData('loyalty_points');
         if ($points > 0 && !$used) {

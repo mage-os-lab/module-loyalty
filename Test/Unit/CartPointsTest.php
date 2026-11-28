@@ -12,11 +12,14 @@ use Magento\Framework\GraphQl\Exception\GraphQlInputException;
 use Magento\Framework\GraphQl\Schema\Type\ResolveInfo;
 use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Model\MaskedQuoteIdToQuoteIdInterface;
+use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Quote\Model\Quote;
+use Magento\Quote\Model\Quote\Address\Total;
+use Magento\Quote\Model\Quote\TotalsCollector;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests that a negative number of points is refused, by REST and GraphQL alike, and leaves the cart as it was.
+ * Tests the cart service shared by the cart form, REST and GraphQL: points are capped, negative points refused.
  */
 class CartPointsTest extends TestCase
 {
@@ -75,6 +78,31 @@ class CartPointsTest extends TestCase
             null,
             ['input' => ['cart_id' => 'masked', 'points' => -50]]
         );
+    }
+
+    /**
+     * The cart form gets its cart from the checkout session, which already collected its totals: the points asked
+     * for are still capped by the totals, as through REST, instead of being kept as asked.
+     */
+    public function testPointsAreCappedOnACartWhoseTotalsWereAlreadyCollected(): void
+    {
+        $collector = $this->createMock(TotalsCollector::class);
+        // the loyalty total keeps what the balance (341) allows
+        $collector->expects($this->exactly(2))->method('collect')->willReturnCallback(function (Quote $quote): Total {
+            $quote->setData('loyalty_points', min(341, (int) $quote->getData('loyalty_points')));
+            return new Total([], new Json());
+        });
+        $quote = $this->getMockBuilder(Quote::class)->disableOriginalConstructor()
+            ->onlyMethods(['getId'])->getMock();
+        $quote->expects($this->atLeastOnce())->method('getId')->willReturn(12);
+        $quote->setData('customer_id', 7);
+        (new \ReflectionProperty(Quote::class, 'totalsCollector'))->setValue($quote, $collector);
+        $quote->collectTotals();
+        $repository = $this->createMock(CartRepositoryInterface::class);
+        $repository->expects($this->once())->method('save')->with($quote);
+
+        $this->assertSame(341, (new CartPoints($repository))->apply($quote, 342));
+        $this->assertSame(341, $quote->getData('loyalty_points'));
     }
 
     /**

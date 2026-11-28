@@ -157,7 +157,13 @@ class Points
     }
 
     /**
-     * Customers who have gains written up to the cutoff and a positive balance: those whose points may expire.
+     * Customers whose points may expire (or, with $unwarned, may be warned about).
+     *
+     * To expire: debits consume the oldest gains first, so points are left of the due gains only when these gains
+     * exceed all debits. Exact without warnings (once expired, the expiry entry is one more debit and the customer
+     * is no longer selected); with warnings, a superset of the customers expire() takes points from.
+     * To warn: unwarned gains up to the cutoff and a positive balance; takeExpiryWarning() marks them all, even
+     * those already spent, so the customer is selected once.
      *
      * @param string $cutoff UTC date
      * @param bool $unwarned only gains not warned about yet
@@ -177,10 +183,16 @@ class Points
         if ($announcedBy !== null) {
             $gain .= ' AND ' . $connection->quoteInto('expiry_announced_at <= ?', $announcedBy);
         }
-        // ponytail: scans the whole ledger once a day; an index on created_at if it grows to millions of rows
+        // ponytail: one scan of the ledger index a night; gains written out of created_at order (none of this
+        // module's writes) can delay an expiry until the later gain is due, never expire points too early
         $select = $connection->select()->from($this->table(), 'customer_id')->group('customer_id');
-        $select->having('SUM(points) > 0');
-        $select->having('SUM(' . $gain . ') > 0');
+        if ($unwarned) {
+            $select->having('SUM(points) > 0');
+            $select->having('SUM(' . $gain . ') > 0');
+        } else {
+            // gains due > all debits; it implies a positive balance
+            $select->having('SUM(IF(' . $gain . ', points, 0)) > -SUM(IF(points < 0, points, 0))');
+        }
         return array_map('intval', $connection->fetchCol($select));
     }
 
