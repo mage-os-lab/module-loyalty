@@ -2,7 +2,9 @@
 
 All notable changes to this module are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.0] - 2026-11-28
+
+Points can expire after a warning e-mail, rates and spending caps can be set by website and customer group, and customers can use their points through REST and GraphQL.
 
 Upgrade: points expire only once *Points Lifetime (Days)* is set, and the expiry runs from Magento cron, which must be running. With the warning e-mail on, points already older than the lifetime are warned about first and expire on the date the warning announces; with it off, they expire at the first run: see *How points expire* in the README.
 
