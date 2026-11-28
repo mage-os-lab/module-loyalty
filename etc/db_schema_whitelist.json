@@ -16,6 +16,9 @@
             "PRIMARY": true,
             "MAGEOS_LOYALTY_POINTS_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true,
             "MAGEOS_LOYALTY_POINTS_CUSTOMER_ID_TYPE_ORDER_NUMBER_DOCUMENT_ID": true
+        },
+        "index": {
+            "MAGEOS_LOYALTY_POINTS_CUSTOMER_ID_CREATED_AT_POINTS_EXPIRY_ANNOUNCED_AT": true
         }
     },
     "quote": {
