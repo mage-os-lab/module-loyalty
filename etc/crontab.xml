@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <!-- does nothing until a points lifetime is set -->
+        <job name="mageos_loyalty_expire_points" instance="MageOS\Loyalty\Cron\ExpirePoints" method="execute">
+            <schedule>17 3 * * *</schedule>
+        </job>
+    </group>
+</config>

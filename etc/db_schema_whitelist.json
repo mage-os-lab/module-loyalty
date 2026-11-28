@@ -9,7 +9,8 @@
             "document_id": true,
             "comment": true,
             "admin_user": true,
-            "created_at": true
+            "created_at": true,
+            "expiry_announced_at": true
         },
         "constraint": {
             "PRIMARY": true,

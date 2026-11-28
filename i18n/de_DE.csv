@@ -45,3 +45,27 @@ Customer ID,Kunden-ID
 Type,Typ
 Order,Bestellung
 Admin User,Admin-Benutzer
+Add Rate,Satz hinzufügen
+Customer Group,Kundengruppe
+Expired points,Verfallene Punkte
+Expired,Verfallen
+Please sign in to use your loyalty points.,"Bitte melden Sie sich an, um Ihre Treuepunkte einzulösen."
+Rates by Customer Group,Sätze nach Kundengruppe
+Rates of these customer groups replace the two above. An empty cell keeps the rate above.,Die Sätze dieser Kundengruppen ersetzen die beiden obigen. Eine leere Zelle behält den obigen Satz bei.
+Maximum Points per Order,Maximale Punkte pro Bestellung
+Most points one order can use. Empty or 0: no limit.,"Höchstzahl an Punkten, die eine Bestellung einlösen kann. Leer oder 0: keine Begrenzung."
+Maximum Share of Subtotal (%),Maximaler Anteil an der Zwischensumme (%)
+"Most of the order subtotal, before discounts, that points can pay. Empty or 0: no limit.","Höchster Anteil der Zwischensumme der Bestellung vor Rabatten, der mit Punkten bezahlt werden kann. Leer oder 0: keine Begrenzung."
+Points Expiry,Verfall der Punkte
+Points Lifetime (Days),Gültigkeitsdauer der Punkte (Tage)
+"Points not spent this many days after they were earned expire; points are spent oldest first. Empty or 0: points never expire. With a warning e-mail, points never expire before the date it announced; without one, points already older than this expire at the next daily run.","Punkte, die so viele Tage nach dem Sammeln nicht eingelöst wurden, verfallen; die ältesten Punkte werden zuerst eingelöst. Leer oder 0: Punkte verfallen nie. Mit einer Warn-E-Mail verfallen Punkte nie vor dem darin angekündigten Datum; ohne sie verfallen bereits ältere Punkte beim nächsten täglichen Lauf."
+Warning E-mail (Days Before Expiry),Warn-E-Mail (Tage vor Verfall)
+The customer is e-mailed once about the points that expire within this many days. Empty or 0: no e-mail.,"Der Kunde erhält einmalig eine E-Mail zu den Punkten, die innerhalb dieser Anzahl von Tagen verfallen. Leer oder 0: keine E-Mail."
+Warning E-mail Sender,Absender der Warn-E-Mail
+Warning E-mail Template,Vorlage der Warn-E-Mail
+Loyalty Points Expiry Warning,Warnung zum Verfall der Treuepunkte
+Your loyalty points will expire soon,Ihre Treuepunkte verfallen bald
+"Hello %name,","Hallo %name,"
+%points of your loyalty points will expire on %date.,%points Ihrer Treuepunkte verfallen am %date.
+Use them in your next order: points are spent oldest first. Your balance and history are under My Account > Loyalty Points.,Lösen Sie sie bei Ihrer nächsten Bestellung ein: Die ältesten Punkte werden zuerst eingelöst. Ihren Punktestand und Verlauf finden Sie unter Mein Konto > Treuepunkte.
+The number of loyalty points cannot be negative.,Die Anzahl der Treuepunkte darf nicht negativ sein.

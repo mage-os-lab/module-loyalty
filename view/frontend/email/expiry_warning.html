@@ -1,0 +1,13 @@
+<!--@subject {{trans "Your loyalty points will expire soon"}} @-->
+<!--@vars {
+"var customer_name":"Customer name",
+"var points":"Points about to expire",
+"var expires":"Date of the first expiry"
+} @-->
+{{template config_path="design/email/header_template"}}
+
+<p>{{trans "Hello %name," name=$customer_name}}</p>
+<p>{{trans "%points of your loyalty points will expire on %date." points=$points date=$expires}}</p>
+<p>{{trans "Use them in your next order: points are spent oldest first. Your balance and history are under My Account > Loyalty Points."}}</p>
+
+{{template config_path="design/email/footer_template"}}

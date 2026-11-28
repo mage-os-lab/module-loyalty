@@ -7,7 +7,6 @@ use MageOS\Loyalty\Model\Points;
 use MageOS\Loyalty\Observer\Document;
 use MageOS\Loyalty\Observer\Redeem;
 use MageOS\Loyalty\Observer\Restore;
-use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\DataObject;
 use Magento\Framework\DB\Adapter\AdapterInterface;
 use Magento\Framework\DB\Select;
@@ -288,9 +287,7 @@ class ObserversTest extends TestCase
      */
     private function documentObserver(int $rate): Document
     {
-        $config = $this->createStub(ScopeConfigInterface::class);
-        $config->method('getValue')->willReturn((string) $rate);
-        return new Document($this->points(true), $config);
+        return new Document($this->points(true, $rate));
     }
 
     /**
@@ -315,8 +312,9 @@ class ObserversTest extends TestCase
      * Points store on the in-memory ledger; spending succeeds or not.
      *
      * @param bool $spendSucceeds
+     * @param int $rate points earned per currency unit
      */
-    private function points(bool $spendSucceeds): Points
+    private function points(bool $spendSucceeds, int $rate = 0): Points
     {
         $add = function (int $customerId, int $points, string $type, array $entry = []): bool {
             $key = $type . '|' . ($entry['order_number'] ?? '') . '|' . ($entry['document_id'] ?? 0);
@@ -327,6 +325,7 @@ class ObserversTest extends TestCase
             return true;
         };
         $points = $this->createStub(Points::class);
+        $points->method('getPointsPerUnit')->willReturn((float) $rate);
         $points->method('add')->willReturnCallback($add);
         $points->method('spend')->willReturnCallback(
             fn (int $customerId, int $points, string $type, array $entry = []): bool

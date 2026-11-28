@@ -45,3 +45,27 @@ Customer ID,ID client
 Type,Type
 Order,Commande
 Admin User,Utilisateur admin
+Add Rate,Ajouter un taux
+Customer Group,Groupe de clients
+Expired points,Points expirés
+Expired,Expiré
+Please sign in to use your loyalty points.,Connectez-vous pour utiliser vos points de fidélité.
+Rates by Customer Group,Taux par groupe de clients
+Rates of these customer groups replace the two above. An empty cell keeps the rate above.,Les taux de ces groupes de clients remplacent les deux taux ci-dessus. Une cellule vide conserve le taux ci-dessus.
+Maximum Points per Order,Nombre maximal de points par commande
+Most points one order can use. Empty or 0: no limit.,Nombre maximal de points utilisables sur une commande. Vide ou 0 : aucune limite.
+Maximum Share of Subtotal (%),Part maximale du sous-total (%)
+"Most of the order subtotal, before discounts, that points can pay. Empty or 0: no limit.","Part maximale du sous-total de la commande, avant remises, payable en points. Vide ou 0 : aucune limite."
+Points Expiry,Expiration des points
+Points Lifetime (Days),Durée de validité des points (jours)
+"Points not spent this many days after they were earned expire; points are spent oldest first. Empty or 0: points never expire. With a warning e-mail, points never expire before the date it announced; without one, points already older than this expire at the next daily run.","Les points non dépensés ce nombre de jours après avoir été gagnés expirent ; les plus anciens sont dépensés en premier. Vide ou 0 : les points n'expirent jamais. Avec un e-mail d'avertissement, les points n'expirent jamais avant la date qu'il annonce ; sans lui, les points déjà plus anciens expirent lors de la prochaine exécution quotidienne."
+Warning E-mail (Days Before Expiry),E-mail d'avertissement (jours avant expiration)
+The customer is e-mailed once about the points that expire within this many days. Empty or 0: no e-mail.,Le client reçoit un seul e-mail pour les points qui expirent dans ce nombre de jours. Vide ou 0 : aucun e-mail.
+Warning E-mail Sender,Expéditeur de l'e-mail d'avertissement
+Warning E-mail Template,Modèle de l'e-mail d'avertissement
+Loyalty Points Expiry Warning,Avertissement d'expiration des points de fidélité
+Your loyalty points will expire soon,Vos points de fidélité vont bientôt expirer
+"Hello %name,","Bonjour %name,"
+%points of your loyalty points will expire on %date.,%points de vos points de fidélité expireront le %date.
+Use them in your next order: points are spent oldest first. Your balance and history are under My Account > Loyalty Points.,Utilisez-les lors de votre prochaine commande : les points les plus anciens sont dépensés en premier. Votre solde et votre historique se trouvent dans Mon compte > Points de fidélité.
+The number of loyalty points cannot be negative.,Le nombre de points de fidélité ne peut pas être négatif.

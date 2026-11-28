@@ -54,4 +54,48 @@ class PointsTest extends TestCase
         $this->assertTrue($points->spend($customerId, 30, Points::SPEND, ['order_number' => '2']));
         $this->assertSame([Points::SPEND => -30], $points->getOrderPoints($customerId, '2'));
     }
+
+    /**
+     * What is left of old gains expires once, after the spends took the oldest points; recent points stay.
+     */
+    #[DataFixture(CustomerFixture::class, as: 'customer')]
+    public function testOldPointsExpireOnceAndOnlyWhatIsLeft(): void
+    {
+        $customerId = (int) DataFixtureStorageManager::getStorage()->get('customer')->getId();
+        $points = Bootstrap::getObjectManager()->get(Points::class);
+        $old = ['order_number' => '1', 'document_id' => 1, 'created_at' => '2020-01-01 00:00:00'];
+        $points->add($customerId, 100, Points::EARN, $old);
+        $points->spend($customerId, 30, Points::SPEND, ['order_number' => '2']);
+        $points->add($customerId, 50, Points::ADJUST, ['comment' => 'Goodwill']);
+        $cutoff = '2021-01-01 00:00:00';
+
+        $this->assertContains($customerId, $points->getCustomersWithGainsBefore($cutoff));
+        $this->assertSame(70, $points->expire($customerId, $cutoff));
+        $this->assertSame(0, $points->expire($customerId, $cutoff));
+        $this->assertSame(50, $points->getBalance($customerId));
+    }
+
+    /**
+     * A gain is warned about once, however old: the second pass finds nothing to warn about. With warnings it
+     * expires only once the announced date is past; a released warning is taken again.
+     */
+    #[DataFixture(CustomerFixture::class, as: 'customer')]
+    public function testExpiryWarningIsTakenOnce(): void
+    {
+        $customerId = (int) DataFixtureStorageManager::getStorage()->get('customer')->getId();
+        $points = Bootstrap::getObjectManager()->get(Points::class);
+        $points->add($customerId, 100, Points::ADJUST, ['comment' => 'Welcome', 'created_at' => '2020-06-01 00:00:00']);
+        [$warn, $announced] = ['2021-01-01 00:00:00', '2021-02-01 00:00:00'];
+
+        $this->assertSame(0, $points->expire($customerId, $warn, $announced), 'Not warned: does not expire.');
+        $this->assertContains($customerId, $points->getCustomersWithGainsBefore($warn, true));
+        $taken = $points->takeExpiryWarning($customerId, $warn, $announced);
+        $this->assertSame(100, $taken['points']);
+        $points->releaseExpiryWarning($taken['ids']);
+        $this->assertSame(100, $points->takeExpiryWarning($customerId, $warn, $announced)['points']);
+        $this->assertSame([], $points->takeExpiryWarning($customerId, $warn, $announced)['ids']);
+        $this->assertNotContains($customerId, $points->getCustomersWithGainsBefore($warn, true));
+        $this->assertSame(0, $points->expire($customerId, $warn, '2021-01-31 23:59:59'));
+        $this->assertSame(100, $points->expire($customerId, $warn, $announced));
+    }
 }

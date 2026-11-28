@@ -60,6 +60,7 @@ class Account implements ArgumentInterface
      */
     public function getValue(int $points): string
     {
-        return $this->priceCurrency->convertAndFormat($points * $this->points->getPointValue(), false);
+        $value = $this->points->getPointValue(null, (int) $this->customerSession->getCustomerGroupId());
+        return $this->priceCurrency->convertAndFormat($points * $value, false);
     }
 }

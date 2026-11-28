@@ -1,0 +1,47 @@
+type Mutation {
+    applyLoyaltyPointsToCart(input: ApplyLoyaltyPointsToCartInput @doc(description: "The cart and the points to use on it.")): ApplyLoyaltyPointsToCartOutput @resolver(class: "MageOS\\Loyalty\\Model\\Resolver\\CartLoyaltyPoints") @doc(description: "Use loyalty points on the logged-in customer's cart. The points are capped by the balance, the spending caps of an order and the grand total.")
+    removeLoyaltyPointsFromCart(input: RemoveLoyaltyPointsFromCartInput @doc(description: "The cart to stop using points on.")): RemoveLoyaltyPointsFromCartOutput @resolver(class: "MageOS\\Loyalty\\Model\\Resolver\\CartLoyaltyPoints") @doc(description: "Stop using loyalty points on the logged-in customer's cart.")
+}
+
+input ApplyLoyaltyPointsToCartInput @doc(description: "Defines the points to use on the cart.") {
+    cart_id: String! @doc(description: "The unique ID of a `Cart` object.")
+    points: Int! @doc(description: "The points to use; 0 uses none. Negative points are refused: removeLoyaltyPointsFromCart removes them.")
+}
+
+input RemoveLoyaltyPointsFromCartInput @doc(description: "Defines the cart to stop using points on.") {
+    cart_id: String! @doc(description: "The unique ID of a `Cart` object.")
+}
+
+type ApplyLoyaltyPointsToCartOutput @doc(description: "The cart after using loyalty points.") {
+    cart: Cart! @doc(description: "The cart after using loyalty points.")
+}
+
+type RemoveLoyaltyPointsFromCartOutput @doc(description: "The cart after removing loyalty points.") {
+    cart: Cart! @doc(description: "The cart after removing loyalty points.")
+}
+
+type Cart {
+    applied_loyalty_points: AppliedLoyaltyPoints @resolver(class: "MageOS\\Loyalty\\Model\\Resolver\\AppliedLoyaltyPoints") @doc(description: "The loyalty points the cart uses; null when it uses none.")
+}
+
+type AppliedLoyaltyPoints @doc(description: "Loyalty points used on a cart.") {
+    points: Int @doc(description: "The points the cart uses.")
+    amount: Money @doc(description: "What the points pay of the cart, in the cart currency.")
+}
+
+type Customer {
+    loyalty_points: CustomerLoyaltyPoints @resolver(class: "MageOS\\Loyalty\\Model\\Resolver\\CustomerLoyaltyPoints") @doc(description: "The loyalty points balance and history of the customer.")
+}
+
+type CustomerLoyaltyPoints @doc(description: "Loyalty points balance and history.") {
+    balance: Int @doc(description: "The points balance; negative when a refund took back points already spent.")
+    history: [LoyaltyPointsEntry] @doc(description: "The latest 50 entries, latest first.")
+}
+
+type LoyaltyPointsEntry @doc(description: "One entry of the loyalty points history.") {
+    points: Int @doc(description: "Points earned (positive) or spent, taken back or expired (negative).")
+    type: String @doc(description: "earn, reclaim, spend, return, refund, adjust or expire.")
+    description: String @doc(description: "What the entry is for, in the language of the store.")
+    order_number: String @doc(description: "The number of the order the entry is for; null for an adjustment or an expiry.")
+    created_at: String @doc(description: "The date of the entry (UTC).")
+}

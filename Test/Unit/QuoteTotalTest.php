@@ -19,9 +19,11 @@ use PHPUnit\Framework\TestCase;
 class QuoteTotalTest extends TestCase
 {
     /**
-     * Requested points, balance, rate, grand total => grand total left, amount, points spent.
+     * Requested points, balance, rate, grand total => grand total left, amount, points spent; then multi-address
+     * checkout, maximum points per order and maximum share of the subtotal (80.00 in every case).
      *
-     * @return array<string, array{0: int, 1: int, 2: float, 3: float, 4: float, 5: float, 6: ?int, 7?: bool}>
+     * @return array<string, array{0: int, 1: int, 2: float, 3: float, 4: float, 5: float, 6: ?int, 7?: bool,
+     *     8?: int, 9?: float}>
      */
     public static function cases(): array
     {
@@ -35,12 +37,22 @@ class QuoteTotalTest extends TestCase
             'amount rounded down, never more points than asked' => [15, 15, 0.001, 100.0, 99.99, 0.01, 10],
             'negative balance (refund of spent points) adds nothing' => [500, -40, 0.01, 100.0, 100.0, 0.0, null],
             'multi-address checkout deducts nothing' => [500, 1000, 0.01, 100.0, 100.0, 0.0, 500, true],
+            'capped by the maximum points per order' => [500, 1000, 0.01, 100.0, 97.0, 3.0, 300, false, 300],
+            'under the maximum points per order' => [200, 1000, 0.01, 100.0, 98.0, 2.0, 200, false, 300],
+            'capped by the share of the subtotal' => [5000, 5000, 0.01, 100.0, 80.0, 20.0, 2000, false, 0, 25.0],
+            'share of the subtotal rounded down to cents' => [5000, 5000, 0.01, 100.0, 88.01, 11.99, 1199, false, 0,
+                14.99],
+            'both caps: the lower one wins' => [5000, 5000, 0.01, 100.0, 90.0, 10.0, 1000, false, 1000, 50.0],
+            'a share of 100% leaves the grand total as the cap' => [9000, 9000, 0.01, 100.0, 20.0, 80.0, 8000, false,
+                0, 100.0],
+            'caps never raise the points of a negative balance' => [500, -40, 0.01, 100.0, 100.0, 0.0, null, false,
+                300, 50.0],
         ];
     }
 
     /**
-     * Points are capped by the balance and the grand total, and only the points actually used are kept;
-     * the multi-address checkout uses none.
+     * Points are capped by the balance, the grand total and the spending caps of the order, and only the points
+     * actually used are kept; the multi-address checkout uses none.
      */
     #[DataProvider('cases')]
     public function testCollect(
@@ -51,11 +63,15 @@ class QuoteTotalTest extends TestCase
         float $expectedTotal,
         float $expectedAmount,
         ?int $expectedPoints,
-        bool $multiShipping = false
+        bool $multiShipping = false,
+        int $maxPoints = 0,
+        float $maxShare = 0.0
     ): void {
         $points = $this->createStub(Points::class);
         $points->method('getBalance')->willReturn($balance);
         $points->method('getPointValue')->willReturn($rate);
+        $points->method('getMaxPointsPerOrder')->willReturn($maxPoints);
+        $points->method('getMaxShareOfSubtotal')->willReturn($maxShare);
         $priceCurrency = $this->createStub(PriceCurrencyInterface::class);
         $priceCurrency->method('convertAndRound')->willReturnArgument(0);
         $assignment = $this->createStub(ShippingAssignmentInterface::class);
@@ -69,7 +85,7 @@ class QuoteTotalTest extends TestCase
             return $quote;
         });
         $total = new Total([], new Json());
-        $total->setBaseGrandTotal($grandTotal)->setGrandTotal($grandTotal);
+        $total->setBaseGrandTotal($grandTotal)->setGrandTotal($grandTotal)->setBaseSubtotal(80.0);
 
         (new QuoteTotal($points, $priceCurrency))->collect($quote, $assignment, $total);
 

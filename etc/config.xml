@@ -6,7 +6,15 @@
             <general>
                 <points_per_unit>1</points_per_unit>
                 <point_value>0.01</point_value>
+                <max_points_per_order>0</max_points_per_order>
+                <max_share_of_subtotal>0</max_share_of_subtotal>
             </general>
+            <expiry>
+                <lifetime>0</lifetime>
+                <warning_days>30</warning_days>
+                <email_identity>general</email_identity>
+                <email_template>mageos_loyalty_expiry_email_template</email_template>
+            </expiry>
         </mageos_loyalty>
         <sales>
             <totals_sort>

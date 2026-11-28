@@ -2,24 +2,68 @@
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
     <system>
-        <section id="mageos_loyalty" translate="label" sortOrder="900" showInDefault="1" showInWebsite="0"
-                 showInStore="0">
+        <section id="mageos_loyalty" translate="label" sortOrder="900" showInDefault="1" showInWebsite="1"
+                 showInStore="1">
             <label>Loyalty Points</label>
             <tab>customer</tab>
             <resource>MageOS_Loyalty::config</resource>
-            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="0">
                 <label>Loyalty Points</label>
                 <field id="points_per_unit" translate="label comment" type="text" sortOrder="10" showInDefault="1"
-                       showInWebsite="0" showInStore="0">
+                       showInWebsite="1" showInStore="0">
                     <label>Points Earned per Currency Unit</label>
                     <comment>Points per unit of base currency invoiced (grand total). 0 stops earning.</comment>
                     <validate>required-entry validate-number validate-zero-or-greater</validate>
                 </field>
                 <field id="point_value" translate="label comment" type="text" sortOrder="20" showInDefault="1"
-                       showInWebsite="0" showInStore="0">
+                       showInWebsite="1" showInStore="0">
                     <label>Value of One Point</label>
                     <comment>Conversion rate: amount of base currency one point is worth when spent on an order.</comment>
                     <validate>required-entry validate-number validate-zero-or-greater</validate>
+                </field>
+                <field id="group_rates" translate="label comment" sortOrder="30" showInDefault="1"
+                       showInWebsite="1" showInStore="0">
+                    <label>Rates by Customer Group</label>
+                    <comment>Rates of these customer groups replace the two above. An empty cell keeps the rate above.</comment>
+                    <frontend_model>MageOS\Loyalty\Block\Adminhtml\Form\Field\GroupRates</frontend_model>
+                    <backend_model>Magento\Config\Model\Config\Backend\Serialized\ArraySerialized</backend_model>
+                </field>
+                <field id="max_points_per_order" translate="label comment" type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Maximum Points per Order</label>
+                    <comment>Most points one order can use. Empty or 0: no limit.</comment>
+                    <validate>validate-digits validate-zero-or-greater</validate>
+                </field>
+                <field id="max_share_of_subtotal" translate="label comment" type="text" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Maximum Share of Subtotal (%)</label>
+                    <comment>Most of the order subtotal, before discounts, that points can pay. Empty or 0: no limit.</comment>
+                    <validate>validate-number validate-number-range number-range-0-100</validate>
+                </field>
+            </group>
+            <group id="expiry" translate="label" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Points Expiry</label>
+                <field id="lifetime" translate="label comment" type="text" sortOrder="10" showInDefault="1"
+                       showInWebsite="0" showInStore="0">
+                    <label>Points Lifetime (Days)</label>
+                    <comment>Points not spent this many days after they were earned expire; points are spent oldest first. Empty or 0: points never expire. With a warning e-mail, points never expire before the date it announced; without one, points already older than this expire at the next daily run.</comment>
+                    <validate>validate-digits validate-zero-or-greater</validate>
+                </field>
+                <field id="warning_days" translate="label comment" type="text" sortOrder="20" showInDefault="1"
+                       showInWebsite="0" showInStore="0">
+                    <label>Warning E-mail (Days Before Expiry)</label>
+                    <comment>The customer is e-mailed once about the points that expire within this many days. Empty or 0: no e-mail.</comment>
+                    <validate>validate-digits validate-zero-or-greater</validate>
+                </field>
+                <field id="email_identity" translate="label" type="select" sortOrder="30" showInDefault="1"
+                       showInWebsite="1" showInStore="1">
+                    <label>Warning E-mail Sender</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Identity</source_model>
+                </field>
+                <field id="email_template" translate="label" type="select" sortOrder="40" showInDefault="1"
+                       showInWebsite="1" showInStore="1">
+                    <label>Warning E-mail Template</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Template</source_model>
                 </field>
             </group>
         </section>
