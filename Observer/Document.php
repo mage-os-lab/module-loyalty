@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace MageOS\Loyalty\Observer;
 
 use MageOS\Loyalty\Model\Points;
-use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Event;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
@@ -13,7 +12,8 @@ use Magento\Sales\Model\Order\Creditmemo;
 use Magento\Sales\Model\Order\Invoice;
 
 /**
- * Paid invoice: points earned on its grand total (so not on the part paid with points).
+ * Paid invoice: points earned on its grand total (so not on the part paid with points), at the rate of the order's
+ * website and customer group.
  * Credit memo: the points the refunded money earned are taken back, and the points it was paid with given back.
  *
  * Core pays an invoice and refunds a credit memo before saving them. Those events only mark the document; the
@@ -26,12 +26,9 @@ class Document implements ObserverInterface
 
     /**
      * @param Points $points
-     * @param ScopeConfigInterface $config
      */
-    public function __construct(
-        private readonly Points $points,
-        private readonly ScopeConfigInterface $config
-    ) {
+    public function __construct(private readonly Points $points)
+    {
     }
 
     /**
@@ -53,7 +50,7 @@ class Document implements ObserverInterface
         }
         $entry = ['order_number' => (string) $order->getIncrementId(), 'document_id' => (int) $document->getId()];
         if ($document instanceof Invoice) {
-            $rate = (float) $this->config->getValue('mageos_loyalty/general/points_per_unit');
+            $rate = $this->points->getPointsPerUnit((int) $order->getStoreId(), (int) $order->getCustomerGroupId());
             $earned = (int) floor((float) $document->getBaseGrandTotal() * $rate);
             if ($earned > 0) {
                 $this->points->add($customerId, $earned, Points::EARN, $entry);

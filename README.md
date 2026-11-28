@@ -4,26 +4,29 @@
 
 Customers earn points on invoiced orders and spend them in the cart at a rate set in the admin.
 
-- Configuration: *Stores > Configuration > Customers > Loyalty Points* (points earned per unit of base currency invoiced, and the base currency value of one point).
-- Logged-in customers choose how many points to use, in the cart or in the order summary of Hyvä Checkout and Loki Checkout. The amount is deducted from the grand total, capped by their balance and by the total, and rounded down to cents.
+- Configuration: *Stores > Configuration > Customers > Loyalty Points* (points earned per unit of base currency invoiced, and the base currency value of one point, per website and per customer group; spending caps per order; points lifetime and expiry warning).
+- Logged-in customers choose how many points to use, in the cart or in the order summary of Hyvä Checkout and Loki Checkout. The amount is deducted from the grand total, capped by their balance, by the spending caps of an order (a number of points, a share of the subtotal) and by the total, and rounded down to cents.
+- Points can expire a set number of days after they were earned. Points are spent oldest first: only what is left of the oldest points expires, and once. Customers are e-mailed once before their points expire.
+- REST and GraphQL: balance and history of the logged-in customer, and points used on their cart. See [API](#api).
 - Points are spent atomically when the order is placed. They are given back when the order cannot be placed, is canceled (the part not invoiced) or has its payment denied after review, and on credit memos — never more than the order spent.
 - A credit memo takes back the points the refunded money earned, at the rate of the day they were earned, and never more than the order earned.
 - Customers see their balance and history under *My Account > Loyalty Points*, in their own language.
 - Admins see every entry under *Customers > Loyalty Points*, export them, and adjust a balance with a comment.
 - The loyalty line is shown in cart totals, the checkout summary, order views, the order e-mail and admin invoices / credit memos.
 
-Limitations: no multi-address checkout (points chosen in the cart are not deducted there, and not spent), no expiry of points, one rate for all websites and customer groups, no REST or GraphQL API.
+Limitations: no multi-address checkout (points chosen in the cart are not deducted there, and not spent); one points lifetime for all websites; no guest access to the APIs (guests have no points).
 
 A refund can leave a negative balance: when a customer already spent the points an order earned and that order is refunded, the points are still taken back. The customer cannot use points until the next ones earned bring the balance above zero; an admin can also adjust it.
 
 ## Compatibility
 
-Mage-OS 3.6 and 4.x, and Magento Open Source 2.4.9: all share the Magento 2.4.9 base (`magento/framework` ^103.0.9). PHP 8.3 to 8.5. CI runs the check-extension workflow on the currently supported Mage-OS versions (today Mage-OS 3.6.0 with PHP 8.4; Mage-OS 4.0 joins once the check-extension actions know it); developed on Mage-OS 4.0.0 with PHP 8.5. GraphQL is not supported.
+Mage-OS 3.6 and 4.x, and Magento Open Source 2.4.9: all share the Magento 2.4.9 base (`magento/framework` ^103.0.9). PHP 8.3 to 8.5. CI runs the check-extension workflow on the currently supported Mage-OS versions (today Mage-OS 3.6.0 with PHP 8.4; Mage-OS 4.0 joins once the check-extension actions know it); developed on Mage-OS 4.0.0 with PHP 8.5. REST and GraphQL: see [API](#api); written from core's contracts and unit-tested, not run on a store.
 
 - **Luma** (theme and checkout): supported; 1.0 was run in a browser on Mage-OS 4.0.0, the changes of 1.1 were not run in a store. Its *Check Out with Multiple Addresses* does not use points: the orders are placed at their full total and no point is spent.
 - **Hyvä Theme**: supported; 1.0 was run on the Hyvä default theme 1.5, the changes of 1.1 were not run in a store. The cart total line follows the default theme's own templates (inline Alpine expressions): it was not run on the Hyvä CSP theme.
 - **Hyvä Checkout**: written from the layouts used by `mage-os/module-gift-card`, not run (no licensed install): check it on yours. See [Checkouts](#checkouts).
 - **Loki Checkout**: written from the layouts `mage-os/module-gift-card` runs on Loki Checkout 2.8, not run with this module: check it on yours. See [Checkouts](#checkouts).
+- 1.2 (rates by website and customer group, spending caps, expiry and its e-mail, REST and GraphQL) changes no template: the caps and rates apply in the quote total every checkout goes through, the e-mail is a core e-mail template. Written and unit-tested, not run in a store.
 - **Elasticsuite**: nothing to integrate. The module touches neither search, product lists nor product attributes.
 
 ## Installation
@@ -41,18 +44,68 @@ bin/magento setup:upgrade
 
 | Setting | Default | Scope | What it does |
 |---------|---------|-------|--------------|
-| Points Earned per Currency Unit | 1 | Global | Points per unit of base currency invoiced, on the invoice grand total, rounded down. 0 stops earning. |
-| Value of One Point | 0.01 | Global | Base currency amount one point is worth when spent in the cart. |
+| Points Earned per Currency Unit | 1 | Website | Points per unit of base currency invoiced, on the invoice grand total, rounded down. 0 stops earning. |
+| Value of One Point | 0.01 | Website | Base currency amount one point is worth when spent in the cart. |
+| Rates by Customer Group | empty | Website | Rows of customer group, points earned per currency unit and value of one point. A row replaces the two rates above for that group; an empty cell keeps the rate above. Guests are not listed: they neither earn nor spend points. |
+| Maximum Points per Order | 0 | Website | Most points one order can use. Empty or 0: no limit. |
+| Maximum Share of Subtotal (%) | 0 | Website | Most of the order subtotal, before discounts, that points can pay. Empty or 0: no limit. |
+
+Rates and caps are read for the website of the order, then for the customer group of the order or cart; a website without its own value uses the default one. Points earned are computed when the invoice is paid, at the rate of that day; points spent are given back on cancellations and refunds by amount, so a later change of rate does not change them.
+
+### Stores > Configuration > Customers > Loyalty Points > Points Expiry
+
+| Setting | Default | Scope | What it does |
+|---------|---------|-------|--------------|
+| Points Lifetime (Days) | 0 | Global | Points not spent this many days after they were earned expire. Empty or 0: points never expire. |
+| Warning E-mail (Days Before Expiry) | 30 | Global | The customer is e-mailed once about the points that expire within this many days. Empty or 0: no e-mail. |
+| Warning E-mail Sender | General Contact | Store view | Sender of the warning. |
+| Warning E-mail Template | Loyalty Points Expiry Warning | Store view | Template of the warning. To change it, create a template from *Loyalty Points Expiry Warning* under *Marketing > Communications > Email Templates* and select it here. |
 
 Access to this section needs the ACL resource *Stores > Settings > Configuration > Loyalty Points*.
 
 ![Loyalty points configuration](docs/images/config.png)
 
+### How points expire
+
+A daily cron job (`mageos_loyalty_expire_points`, 03:17) does it: **Magento cron must run**. It does nothing while the lifetime is 0.
+
+- Every point taken from a customer (spent on an order, taken back on a refund, taken away by an admin, expired) consumes the oldest points first. What is left of the points earned more than *lifetime* days ago expires: an *Expired* entry is written in the ledger and lowers the balance. A point expires at most once, and a spent point never expires.
+- Points given back on a cancellation or a refund count as earned on the day they are given back.
+- **With the warning e-mail** (*Warning E-mail (Days Before Expiry)* above 0): the warning goes out for the points left of those earned more than *lifetime − warning* days ago and not warned about yet, once for each of these earnings, in the language of the customer's store view. It announces an expiry date *warning* days later. Points expire on the later of *earned + lifetime* and the date their warning announced: never without a warning, never before the announced date. So setting a lifetime on a store that already has points, or shortening it, warns customers first and expires their points *warning* days later. A warning is marked as sent before the e-mail leaves, so it is never sent twice; if sending fails, the error is logged, the mark is removed, and the warning goes out at the next run.
+- **Without the warning e-mail** (0): what is left of the points earned more than *lifetime* days ago expires at the next run, including when the lifetime is first set on a store that already has points, or shortened.
+
+## API
+
+Both need the customer's token; guests have no points. Amounts paid with points follow the cart's totals.
+
+### REST
+
+| Route | Body | Returns |
+|-------|------|---------|
+| `GET /V1/customers/me/loyalty-points` | | `balance` and `history` (latest 50 entries: `points`, `type`, `description`, `order_number`, `created_at`) |
+| `PUT /V1/carts/mine/loyalty-points` | `{"points": 500}` | Points the cart really uses (capped by the balance, the caps of an order and the total); an error when none can be used, and a 400 error for negative points (use `DELETE` to stop using points) |
+| `DELETE /V1/carts/mine/loyalty-points` | | `true` |
+
+### GraphQL
+
+```graphql
+query { customer { loyalty_points { balance history { points type description order_number created_at } } } }
+
+mutation { applyLoyaltyPointsToCart(input: {cart_id: "…", points: 500}) {
+  cart { applied_loyalty_points { points amount { value currency } } prices { grand_total { value } } } } }
+
+mutation { removeLoyaltyPointsFromCart(input: {cart_id: "…"}) { cart { applied_loyalty_points { points } } } }
+```
+
+The cart must be the logged-in customer's own; any other cart is reported as not found. `Magento_Webapi`, `Magento_QuoteGraphQl` and `Magento_CustomerGraphQl` are not required by the module: the routes and fields exist when they are installed.
+
+Not verified on a store: the routes and the schema were written from core's contracts and unit-tested, not called. Check on yours: a customer token reads the balance, puts and deletes points on its cart, and gets no other customer's cart.
+
 ## Admin
 
 ### Customers > Loyalty Points
 
-The grid lists every entry of the points ledger: date, customer, type (earned on an invoice, taken back on a refund, spent on an order, returned on a cancellation or a refund, adjustment), points, order number, comment and admin user. It can be filtered and exported (CSV, Excel XML). A customer's balance is the sum of their entries.
+The grid lists every entry of the points ledger: date, customer, type (earned on an invoice, taken back on a refund, spent on an order, returned on a cancellation or a refund, adjustment, expired), points, order number, comment and admin user. It can be filtered and exported (CSV, Excel XML). A customer's balance is the sum of their entries.
 
 *Adjust a Balance*, above the grid, adds points to a customer or takes some away:
 
@@ -85,6 +138,9 @@ On Hyvä, the module's templates use Tailwind classes: rebuild the theme's style
 Guests neither earn nor spend points.
 
 ## Troubleshooting
+
+- **Fewer points used than asked for**: the balance, *Maximum Points per Order*, *Maximum Share of Subtotal* or the grand total capped them; the cart says how many are used.
+- **Points do not expire / no warning e-mail**: Magento cron is not running, or *Points Lifetime* (or *Warning E-mail*) is 0. Errors are in `var/log/system.log` ("Loyalty points expiry failed").
 
 - **No points after an order**: points are earned on the invoice, not on order placement, and only for logged-in customers.
 - **"Your loyalty points balance has changed" at checkout**: the balance was spent in another order meanwhile; the customer must choose the points again.

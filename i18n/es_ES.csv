@@ -45,3 +45,27 @@ Customer ID,ID de cliente
 Type,Tipo
 Order,Pedido
 Admin User,Usuario administrador
+Add Rate,Añadir tasa
+Customer Group,Grupo de clientes
+Expired points,Puntos caducados
+Expired,Caducado
+Please sign in to use your loyalty points.,Inicie sesión para usar sus puntos de fidelidad.
+Rates by Customer Group,Tasas por grupo de clientes
+Rates of these customer groups replace the two above. An empty cell keeps the rate above.,Las tasas de estos grupos de clientes sustituyen a las dos anteriores. Una celda vacía mantiene la tasa anterior.
+Maximum Points per Order,Máximo de puntos por pedido
+Most points one order can use. Empty or 0: no limit.,Máximo de puntos que se pueden usar en un pedido. Vacío o 0: sin límite.
+Maximum Share of Subtotal (%),Porcentaje máximo del subtotal (%)
+"Most of the order subtotal, before discounts, that points can pay. Empty or 0: no limit.","Parte máxima del subtotal del pedido, antes de descuentos, que se puede pagar con puntos. Vacío o 0: sin límite."
+Points Expiry,Caducidad de los puntos
+Points Lifetime (Days),Validez de los puntos (días)
+"Points not spent this many days after they were earned expire; points are spent oldest first. Empty or 0: points never expire. With a warning e-mail, points never expire before the date it announced; without one, points already older than this expire at the next daily run.","Los puntos no usados este número de días después de obtenerse caducan; los más antiguos se usan primero. Vacío o 0: los puntos nunca caducan. Con un correo de aviso, los puntos nunca caducan antes de la fecha que anuncia; sin él, los puntos ya más antiguos caducan en la siguiente ejecución diaria."
+Warning E-mail (Days Before Expiry),Correo de aviso (días antes de la caducidad)
+The customer is e-mailed once about the points that expire within this many days. Empty or 0: no e-mail.,El cliente recibe un único correo sobre los puntos que caducan en este número de días. Vacío o 0: ningún correo.
+Warning E-mail Sender,Remitente del correo de aviso
+Warning E-mail Template,Plantilla del correo de aviso
+Loyalty Points Expiry Warning,Aviso de caducidad de los puntos de fidelidad
+Your loyalty points will expire soon,Sus puntos de fidelidad caducarán pronto
+"Hello %name,","Hola, %name:"
+%points of your loyalty points will expire on %date.,%points de sus puntos de fidelidad caducarán el %date.
+Use them in your next order: points are spent oldest first. Your balance and history are under My Account > Loyalty Points.,Úselos en su próximo pedido: los puntos más antiguos se usan primero. Su saldo y su historial están en Mi cuenta > Puntos de fidelidad.
+The number of loyalty points cannot be negative.,El número de puntos de fidelidad no puede ser negativo.

@@ -12,7 +12,8 @@ use Magento\Quote\Model\Quote\Address\Total\AbstractTotal;
 
 /**
  * Converts the points the customer chose to spend ("loyalty_points" on the quote) into money,
- * at the rate configured in the admin, capped by the points balance and the grand total.
+ * at the rate of the store's website and the customer group, capped by the points balance, the spending caps
+ * of an order and the grand total.
  */
 class Quote extends AbstractTotal
 {
@@ -36,7 +37,7 @@ class Quote extends AbstractTotal
      * points on: nothing is deducted there, or the orders would be reduced with no debit.
      *
      * The amount is rounded down to cents, so the points kept never exceed those asked for, even when one
-     * point is worth less than a cent.
+     * point is worth less than a cent. The share of the subtotal is taken on the subtotal before discounts.
      *
      * @param QuoteModel $quote
      * @param ShippingAssignmentInterface $shippingAssignment
@@ -52,15 +53,22 @@ class Quote extends AbstractTotal
             return $this;
         }
         $points = (int) $quote->getData('loyalty_points');
-        $value = $this->points->getPointValue();
+        $storeId = (int) $quote->getStoreId();
+        $value = $this->points->getPointValue($storeId, (int) $quote->getData('customer_group_id'));
         $baseAmount = 0.0;
         if ($points > 0 && $value > 0 && $quote->getData('customer_id')) {
             // a refund of points already spent leaves a negative balance: it pays nothing
             $points = max(0, min($points, $this->points->getBalance((int) $quote->getData('customer_id'))));
+            $maxPoints = $this->points->getMaxPointsPerOrder($storeId);
+            $points = $maxPoints > 0 ? min($points, $maxPoints) : $points;
             $baseAmount = min(
                 floor(round($points * $value * 100, 4)) / 100,
                 max(0.0, (float) $total->getBaseGrandTotal())
             );
+            $maxShare = $this->points->getMaxShareOfSubtotal($storeId);
+            if ($maxShare > 0) {
+                $baseAmount = min($baseAmount, floor(round((float) $total->getBaseSubtotal() * $maxShare, 4)) / 100);
+            }
             $points = (int) ceil(round($baseAmount / $value, 4));
         }
         $amount = min(

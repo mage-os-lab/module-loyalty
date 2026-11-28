@@ -25,6 +25,7 @@ class Type implements OptionSourceInterface
             ['value' => Points::RETURN, 'label' => __('Returned: order canceled')],
             ['value' => Points::REFUND, 'label' => __('Returned: order refunded')],
             ['value' => Points::ADJUST, 'label' => __('Adjustment')],
+            ['value' => Points::EXPIRE, 'label' => __('Expired')],
         ];
     }
 }

@@ -2,6 +2,33 @@
 
 All notable changes to this module are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+Upgrade: points expire only once *Points Lifetime (Days)* is set, and the expiry runs from Magento cron, which must be running. With the warning e-mail on, points already older than the lifetime are warned about first and expire on the date the warning announces; with it off, they expire at the first run: see *How points expire* in the README.
+
+### Added
+
+- Points expiry: a lifetime in days, after which what is left of the points expires, oldest points first. A point expires once at most, and never once spent. The expiry is written in the points history (*Expired*).
+- Warning e-mail before points expire, sent once, in the customer's language, with its own template, sender and number of days. With it on, points never expire without a warning nor before the date it announced, also when the lifetime is first set or shortened. A warning that fails to send is sent again at the next run.
+- Earning rate and value of a point by website, and by customer group with rows under *Rates by Customer Group*; an empty value keeps the website's or the default rate.
+- Spending caps per order: a maximum number of points, and a maximum share of the subtotal.
+- REST: balance and history of the logged-in customer (`GET /V1/customers/me/loyalty-points`), points used on their cart (`PUT` and `DELETE /V1/carts/mine/loyalty-points`).
+- GraphQL: `customer { loyalty_points }`, `Cart.applied_loyalty_points`, and the mutations `applyLoyaltyPointsToCart` and `removeLoyaltyPointsFromCart`.
+
+### Changed
+
+- The loyalty settings can be set by website; the expiry e-mail settings by store view. Values set before stay the default ones.
+
+### Fixed
+
+- REST and GraphQL: negative points on the cart are refused with an error, and the cart keeps its points; they were taken as 0 and silently removed the points. `DELETE` and `removeLoyaltyPointsFromCart` still remove them.
+- Hyvä: the columns of the points history in *My Account* are spaced, like the Hyvä order history.
+
+### Compatibility
+
+- REST and GraphQL need `Magento_Webapi`, `Magento_QuoteGraphQl` and `Magento_CustomerGraphQl`, which the module suggests but does not require. Written and unit-tested, not run on a store.
+- No template changes: Luma, Hyvä, Hyvä Checkout and Loki Checkout show the capped amount in the existing loyalty line.
+
 ## [1.1.0] - 2026-11-24
 
 Closes several ways points were created or lost around orders, refunds and multi-address checkout, and gives the admin a points ledger with manual adjustments.

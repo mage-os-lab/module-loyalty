@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Webapi:etc/webapi.xsd">
+    <!-- customer token only: the IDs are those of the logged-in customer and their active cart -->
+    <route url="/V1/customers/me/loyalty-points" method="GET">
+        <service class="MageOS\Loyalty\Api\LoyaltyManagementInterface" method="getAccount"/>
+        <resources>
+            <resource ref="self"/>
+        </resources>
+        <data>
+            <parameter name="customerId" force="true">%customer_id%</parameter>
+        </data>
+    </route>
+    <route url="/V1/carts/mine/loyalty-points" method="PUT">
+        <service class="MageOS\Loyalty\Api\LoyaltyManagementInterface" method="apply"/>
+        <resources>
+            <resource ref="self"/>
+        </resources>
+        <data>
+            <parameter name="cartId" force="true">%cart_id%</parameter>
+        </data>
+    </route>
+    <route url="/V1/carts/mine/loyalty-points" method="DELETE">
+        <service class="MageOS\Loyalty\Api\LoyaltyManagementInterface" method="remove"/>
+        <resources>
+            <resource ref="self"/>
+        </resources>
+        <data>
+            <parameter name="cartId" force="true">%cart_id%</parameter>
+        </data>
+    </route>
+</routes>

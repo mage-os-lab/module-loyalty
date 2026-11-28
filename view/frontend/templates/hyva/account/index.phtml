@@ -1,0 +1,38 @@
+<?php
+declare(strict_types=1);
+
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \MageOS\Loyalty\ViewModel\Account $viewModel */
+$viewModel = $block->getData('view_model');
+$balance = $viewModel->getBalance();
+?>
+<p class="text-xl font-semibold mb-4">
+    <?= $escaper->escapeHtml(__('You have %1 points, worth %2.', $balance, $viewModel->getValue($balance))) ?>
+</p>
+
+<p class="mb-4">
+    <?= $escaper->escapeHtml(__('Use your points in the cart to pay for all or part of an order.')) ?>
+</p>
+
+<div class="overflow-x-auto card mb-4">
+    <table class="w-full table-auto">
+        <caption class="sr-only"><?= $escaper->escapeHtml(__('Points history')) ?></caption>
+        <thead class="text-sm">
+            <tr>
+                <th scope="col" class="p-2 text-start"><?= $escaper->escapeHtml(__('Date')) ?></th>
+                <th scope="col" class="p-2 text-start"><?= $escaper->escapeHtml(__('Points')) ?></th>
+                <th scope="col" class="p-2 text-start"><?= $escaper->escapeHtml(__('Comment')) ?></th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($viewModel->getHistory() as $entry): ?>
+                <tr class="align-top even:bg-gray-100">
+                    <td class="p-2"><?= $escaper->escapeHtml($block->formatDate($entry['created_at'])) ?></td>
+                    <td class="p-2"><?= (int) $entry['points'] > 0 ? '+' : '' ?><?= (int) $entry['points'] ?></td>
+                    <td class="p-2"><?= $escaper->escapeHtml($viewModel->describe($entry)) ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
