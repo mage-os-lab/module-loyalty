@@ -1,6 +1,6 @@
 Loyalty Points,Treuepunkte
 Please sign in and add a product to your cart to use your points.,"Bitte melden Sie sich an und legen Sie ein Produkt in den Warenkorb, um Ihre Punkte einzulösen."
-You have no loyalty points to use.,Sie haben keine Treuepunkte zum Einlösen.
+No loyalty points can be used on this cart.,Für diesen Warenkorb können keine Treuepunkte eingelöst werden.
 %1 loyalty points are used on this order.,%1 Treuepunkte werden für diese Bestellung eingelöst.
 %1 loyalty points are used on this order: the most your balance and this order allow.,"%1 Treuepunkte werden für diese Bestellung eingelöst: das Maximum, das Ihr Punktestand und diese Bestellung zulassen."
 Loyalty points were removed.,Die Treuepunkte wurden entfernt.
@@ -70,3 +70,5 @@ Your loyalty points will expire soon,Ihre Treuepunkte verfallen bald
 %points of your loyalty points will expire on %date.,%points Ihrer Treuepunkte verfallen am %date.
 Use them in your next order: points are spent oldest first. Your balance and history are under My Account > Loyalty Points.,Lösen Sie sie bei Ihrer nächsten Bestellung ein: Die ältesten Punkte werden zuerst eingelöst. Ihren Punktestand und Verlauf finden Sie unter Mein Konto > Treuepunkte.
 The number of loyalty points cannot be negative.,Die Anzahl der Treuepunkte darf nicht negativ sein.
+Pay for Gift Cards with Points,Geschenkkarten mit Punkten bezahlen
+"No: gift card products (attribute is_giftcard of mage-os/module-gift-card) are left out of the amount points can pay and of the subtotal the share above applies to. Without that module, this setting has no effect.","Nein: Geschenkkartenprodukte (Attribut is_giftcard von mage-os/module-gift-card) werden aus dem mit Punkten zahlbaren Betrag und aus der Zwischensumme, für die der obige Anteil gilt, herausgenommen. Ohne dieses Modul hat diese Einstellung keine Wirkung."

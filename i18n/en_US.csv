@@ -1,6 +1,6 @@
 "Loyalty Points","Loyalty Points"
 "Please sign in and add a product to your cart to use your points.","Please sign in and add a product to your cart to use your points."
-"You have no loyalty points to use.","You have no loyalty points to use."
+"No loyalty points can be used on this cart.","No loyalty points can be used on this cart."
 "%1 loyalty points are used on this order.","%1 loyalty points are used on this order."
 "%1 loyalty points are used on this order: the most your balance and this order allow.","%1 loyalty points are used on this order: the most your balance and this order allow."
 "Loyalty points were removed.","Loyalty points were removed."
@@ -70,3 +70,5 @@ Order,Order
 "%points of your loyalty points will expire on %date.","%points of your loyalty points will expire on %date."
 "Use them in your next order: points are spent oldest first. Your balance and history are under My Account > Loyalty Points.","Use them in your next order: points are spent oldest first. Your balance and history are under My Account > Loyalty Points."
 "The number of loyalty points cannot be negative.","The number of loyalty points cannot be negative."
+"Pay for Gift Cards with Points","Pay for Gift Cards with Points"
+"No: gift card products (attribute is_giftcard of mage-os/module-gift-card) are left out of the amount points can pay and of the subtotal the share above applies to. Without that module, this setting has no effect.","No: gift card products (attribute is_giftcard of mage-os/module-gift-card) are left out of the amount points can pay and of the subtotal the share above applies to. Without that module, this setting has no effect."
