@@ -40,6 +40,12 @@
                     <comment>Most of the order subtotal, before discounts, that points can pay. Empty or 0: no limit.</comment>
                     <validate>validate-number validate-number-range number-range-0-100</validate>
                 </field>
+                <field id="pay_gift_cards" translate="label comment" type="select" sortOrder="60" showInDefault="1"
+                       showInWebsite="1" showInStore="0">
+                    <label>Pay for Gift Cards with Points</label>
+                    <comment>No: gift card products (attribute is_giftcard of mage-os/module-gift-card) are left out of the amount points can pay and of the subtotal the share above applies to. Without that module, this setting has no effect.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
             </group>
             <group id="expiry" translate="label" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Points Expiry</label>

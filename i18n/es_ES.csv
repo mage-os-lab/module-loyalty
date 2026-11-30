@@ -1,6 +1,6 @@
 Loyalty Points,Puntos de fidelidad
 Please sign in and add a product to your cart to use your points.,Inicie sesión y añada un producto al carrito para usar sus puntos.
-You have no loyalty points to use.,No tiene puntos de fidelidad para usar.
+No loyalty points can be used on this cart.,No se pueden usar puntos de fidelidad en este carrito.
 %1 loyalty points are used on this order.,Se usan %1 puntos de fidelidad en este pedido.
 %1 loyalty points are used on this order: the most your balance and this order allow.,Se usan %1 puntos de fidelidad en este pedido: el máximo que permiten su saldo y este pedido.
 Loyalty points were removed.,Se han quitado los puntos de fidelidad.
@@ -70,3 +70,5 @@ Your loyalty points will expire soon,Sus puntos de fidelidad caducarán pronto
 %points of your loyalty points will expire on %date.,%points de sus puntos de fidelidad caducarán el %date.
 Use them in your next order: points are spent oldest first. Your balance and history are under My Account > Loyalty Points.,Úselos en su próximo pedido: los puntos más antiguos se usan primero. Su saldo y su historial están en Mi cuenta > Puntos de fidelidad.
 The number of loyalty points cannot be negative.,El número de puntos de fidelidad no puede ser negativo.
+Pay for Gift Cards with Points,Pagar tarjetas regalo con puntos
+"No: gift card products (attribute is_giftcard of mage-os/module-gift-card) are left out of the amount points can pay and of the subtotal the share above applies to. Without that module, this setting has no effect.","No: los productos tarjeta regalo (atributo is_giftcard de mage-os/module-gift-card) se excluyen del importe que se puede pagar con puntos y del subtotal al que se aplica el porcentaje anterior. Sin ese módulo, este ajuste no tiene efecto."

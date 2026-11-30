@@ -106,6 +106,27 @@ class CartPointsTest extends TestCase
     }
 
     /**
+     * Points asked for on a cart where none can be used (gift cards only, total of zero) are refused with a
+     * message that does not claim the customer has no points.
+     */
+    public function testPointsNoneOfWhichCanBeUsedAreRefused(): void
+    {
+        $collector = $this->createStub(TotalsCollector::class);
+        $collector->method('collect')->willReturnCallback(function (Quote $quote): Total {
+            $quote->setData('loyalty_points', 0);
+            return new Total([], new Json());
+        });
+        $quote = $this->getMockBuilder(Quote::class)->disableOriginalConstructor()
+            ->onlyMethods(['getId'])->getMock();
+        $quote->expects($this->atLeastOnce())->method('getId')->willReturn(12);
+        $quote->setData('customer_id', 7);
+        (new \ReflectionProperty(Quote::class, 'totalsCollector'))->setValue($quote, $collector);
+
+        $this->expectExceptionMessage('No loyalty points can be used on this cart.');
+        (new CartPoints($this->createStub(CartRepositoryInterface::class)))->apply($quote, 100);
+    }
+
+    /**
      * A cart of customer 7 that must be neither changed nor saved.
      *
      * @return array{0: Quote, 1: CartRepositoryInterface&\PHPUnit\Framework\MockObject\MockObject}

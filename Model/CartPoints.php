@@ -42,7 +42,7 @@ class CartPoints
         $this->quoteRepository->save($quote->collectTotals());
         $used = (int) $quote->getData('loyalty_points');
         if ($points > 0 && !$used) {
-            throw new LocalizedException(__('You have no loyalty points to use.'));
+            throw new LocalizedException(__('No loyalty points can be used on this cart.'));
         }
         return $used;
     }

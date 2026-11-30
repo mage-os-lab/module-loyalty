@@ -39,7 +39,7 @@ class Apply implements HttpPostActionInterface
     public function execute()
     {
         $quote = $this->checkoutSession->getQuote();
-        // the form with points in use sends "remove" and no number (the field is disabled); a number sent wins
+        // the remove form sends "remove" and no number; a number sent wins
         $asked = $this->request->getParam('loyalty_points');
         $points = $asked === null && $this->request->getParam('remove') ? 0 : max(0, (int) $asked);
 
