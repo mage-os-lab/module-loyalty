@@ -183,8 +183,7 @@ class Points
         if ($announcedBy !== null) {
             $gain .= ' AND ' . $connection->quoteInto('expiry_announced_at <= ?', $announcedBy);
         }
-        // ponytail: one scan of the ledger index a night; gains written out of created_at order (none of this
-        // module's writes) can delay an expiry until the later gain is due, never expire points too early
+        // gains written out of created_at order (none of this module's writes) delay an expiry, never advance it
         $select = $connection->select()->from($this->table(), 'customer_id')->group('customer_id');
         if ($unwarned) {
             $select->having('SUM(points) > 0');
@@ -400,6 +399,16 @@ class Points
     public function getMaxShareOfSubtotal(?int $storeId = null): float
     {
         return min(100.0, max(0.0, (float) $this->value('max_share_of_subtotal', $storeId)));
+    }
+
+    /**
+     * Whether points can pay for gift card products (attribute "is_giftcard" of mage-os/module-gift-card).
+     *
+     * @param int|null $storeId
+     */
+    public function canPayGiftCards(?int $storeId = null): bool
+    {
+        return $this->config->isSetFlag(self::CONFIG . 'pay_gift_cards', ScopeInterface::SCOPE_STORE, $storeId);
     }
 
     /**

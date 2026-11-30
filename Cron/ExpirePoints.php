@@ -108,8 +108,6 @@ class ExpirePoints
                 $this->warn($customerId, $taken['points'], $expiresAt);
             }
         } catch (Throwable $e) {
-            // ponytail: a database failure here too leaves the gains marked without an e-mail;
-            // sending under the customer's lock would close it, but hold orders during SMTP
             $this->points->releaseExpiryWarning($taken['ids']);
             throw $e;
         }

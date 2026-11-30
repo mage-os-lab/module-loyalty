@@ -8,6 +8,7 @@
                 <point_value>0.01</point_value>
                 <max_points_per_order>0</max_points_per_order>
                 <max_share_of_subtotal>0</max_share_of_subtotal>
+                <pay_gift_cards>1</pay_gift_cards>
             </general>
             <expiry>
                 <lifetime>0</lifetime>

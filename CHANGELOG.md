@@ -4,9 +4,17 @@ All notable changes to this module are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Added
+
+- *Pay for Gift Cards with Points* (*Stores > Configuration > Customers > Loyalty Points > Loyalty Points*): set to No, points no longer pay for gift card products of `mage-os/module-gift-card`. Yes by default, as before.
+
 ### Fixed
 
+- Cart and checkout form: once points are used, their number can be changed in the field; before, the field was locked and the points had to be removed first.
+
 - Cart and checkout form: asking for more points than the balance (or than the caps of an order) now uses the most points allowed, as REST and GraphQL do, and the message says so; before, the message gave the points asked for, and a number sent from a form that already used points removed them.
+
+- Cart and checkout form, REST, GraphQL: when no point can be used on a cart (a cart of gift cards only with *Pay for Gift Cards with Points* set to No, a total of zero), the message is "No loyalty points can be used on this cart." instead of "You have no loyalty points to use.", shown even to a customer with points.
 
 ### Changed
 
