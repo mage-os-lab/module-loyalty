@@ -20,6 +20,10 @@ All notable changes to this module are documented here. The format follows [Keep
 
 - The nightly expiry job only handles customers who really have points to expire, instead of every customer with an old earning and a positive balance, and a new index on the points ledger speeds up the job and the balance.
 
+### Compatibility
+
+- Mage-OS 4.0 with PHP 8.4 or 8.5 is now the supported base: Composer no longer installs the module on PHP 8.3, and CI runs on Mage-OS 4.0.0 instead of 3.6.0. Development tools: PHPUnit 13.4, Magento Coding Standard 42, phpstan-magento 0.45, check-extension actions 9.1.0.
+
 ## [1.2.0] - 2026-11-28
 
 Points can expire after a warning e-mail, rates and spending caps can be set by website and customer group, and customers can use their points through REST and GraphQL.
