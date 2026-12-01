@@ -20,7 +20,7 @@ A refund can leave a negative balance: when a customer already spent the points 
 
 ## Compatibility
 
-Mage-OS 3.6 and 4.x, and Magento Open Source 2.4.9: all share the Magento 2.4.9 base (`magento/framework` ^103.0.9). PHP 8.3 to 8.5. CI runs the check-extension workflow on the currently supported Mage-OS versions (today Mage-OS 3.6.0 with PHP 8.4; Mage-OS 4.0 joins once the check-extension actions know it); developed on Mage-OS 4.0.0 with PHP 8.5. REST and GraphQL: see [API](#api); written from core's contracts and unit-tested, points on a cart run on Mage-OS 4.0.0.
+Mage-OS 4.0, PHP 8.4 and 8.5. CI runs the check-extension workflow on the currently supported Mage-OS versions (today Mage-OS 4.0.0 with PHP 8.5); developed on Mage-OS 4.0.0 with PHP 8.5, unit tests and static analysis also run on PHP 8.4. REST and GraphQL: see [API](#api); written from core's contracts and unit-tested, points on a cart run on Mage-OS 4.0.0.
 
 - **Luma** (theme and checkout): supported; 1.0 was run in a browser on Mage-OS 4.0.0, the changes of 1.1 were not run in a store. Its *Check Out with Multiple Addresses* does not use points: the orders are placed at their full total and no point is spent.
 - **Hyvä Theme**: supported; 1.0 was run on the Hyvä default theme 1.5, the changes of 1.1 were not run in a store. The cart total line follows the default theme's own templates (inline Alpine expressions): it was not run on the Hyvä CSP theme.
