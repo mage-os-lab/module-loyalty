@@ -99,7 +99,9 @@ class Quote extends AbstractTotal
         foreach ($quote->getAllVisibleItems() as $item) {
             // the attribute of mage-os/module-gift-card, read as its own total does; absent without that module
             if ($item->getProduct()->getData('is_giftcard')) {
-                $payable -= (float) $item->getBaseRowTotalInclTax() - (float) $item->getBaseDiscountAmount();
+                // row_total_incl_tax carries the tax before the discount, not what the line weighs in the grand total
+                $payable -= (float) $item->getBaseRowTotal() + (float) $item->getBaseTaxAmount()
+                    + (float) $item->getBaseDiscountTaxCompensationAmount() - (float) $item->getBaseDiscountAmount();
                 $subtotal -= (float) $item->getBaseRowTotal();
             }
         }
