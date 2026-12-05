@@ -5,6 +5,7 @@ namespace MageOS\Loyalty\Test\Unit;
 
 use MageOS\Loyalty\Model\Points;
 use MageOS\Loyalty\Model\Total\Quote as QuoteTotal;
+use Magento\Framework\DataObject;
 use Magento\Framework\Pricing\PriceCurrencyInterface;
 use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Quote\Api\Data\ShippingAssignmentInterface;
@@ -72,6 +73,7 @@ class QuoteTotalTest extends TestCase
         $points->method('getPointValue')->willReturn($rate);
         $points->method('getMaxPointsPerOrder')->willReturn($maxPoints);
         $points->method('getMaxShareOfSubtotal')->willReturn($maxShare);
+        $points->method('canPayGiftCards')->willReturn(true);
         $priceCurrency = $this->createStub(PriceCurrencyInterface::class);
         $priceCurrency->method('convertAndRound')->willReturnArgument(0);
         $assignment = $this->createStub(ShippingAssignmentInterface::class);
@@ -93,5 +95,113 @@ class QuoteTotalTest extends TestCase
         $this->assertSame($expectedAmount, $data['base_loyalty_amount']);
         $this->assertSame($expectedAmount, $data['loyalty_amount']);
         $this->assertSame($expectedPoints, $data['loyalty_points']);
+    }
+
+    /**
+     * Pay for gift cards, maximum share of the subtotal => amount paid with points.
+     *
+     * @return array<string, array{0: bool, 1: float, 2: float}>
+     */
+    public static function giftCardCases(): array
+    {
+        return [
+            'gift cards paid with points' => [true, 0.0, 100.0],
+            'gift cards left out of the grand total' => [false, 0.0, 70.0],
+            'gift cards paid, share of the whole subtotal' => [true, 50.0, 40.0],
+            'gift cards left out of the subtotal the share applies to' => [false, 50.0, 27.5],
+        ];
+    }
+
+    /**
+     * With "Pay for Gift Cards with Points" off, gift card lines (30.00 with tax, 25.00 without) are not payable.
+     */
+    #[DataProvider('giftCardCases')]
+    public function testGiftCardLines(bool $payGiftCards, float $maxShare, float $expectedAmount): void
+    {
+        $data = $this->collectGiftCardQuote($payGiftCards, $maxShare, 100.0, 80.0, [
+            new DataObject([
+                'product' => new DataObject(['is_giftcard' => 1]),
+                'base_row_total' => 25.0,
+                'base_tax_amount' => 5.0,
+            ]),
+            new DataObject([
+                'product' => new DataObject(),
+                'base_row_total' => 55.0,
+                'base_tax_amount' => 15.0,
+            ]),
+        ]);
+
+        $this->assertSame($expectedAmount, $data['base_loyalty_amount']);
+        $this->assertSame((int) round($expectedAmount * 100), $data['loyalty_points']);
+    }
+
+    /**
+     * A discounted gift card line weighs its row total, plus the tax on the discounted price, minus the discount.
+     *
+     * The gift card (100.00, tax 10% charged on 80.00 after a 20.00 discount) weighs 88.00 in the grand total,
+     * not 90.00 as its row total with the tax before the discount, minus the discount, would say.
+     */
+    public function testDiscountedTaxedGiftCardLine(): void
+    {
+        $data = $this->collectGiftCardQuote(false, 0.0, 143.0, 150.0, [
+            new DataObject([
+                'product' => new DataObject(['is_giftcard' => 1]),
+                'base_row_total' => 100.0,
+                'base_row_total_incl_tax' => 110.0,
+                'base_tax_amount' => 8.0,
+                'base_discount_amount' => 20.0,
+            ]),
+            new DataObject([
+                'product' => new DataObject(),
+                'base_row_total' => 50.0,
+                'base_row_total_incl_tax' => 55.0,
+                'base_tax_amount' => 5.0,
+            ]),
+        ]);
+
+        $this->assertSame(55.0, $data['base_loyalty_amount']);
+    }
+
+    /**
+     * Collect a quote with 200.00 worth of points on the given lines and return the quote data.
+     *
+     * @param bool $payGiftCards
+     * @param float $maxShare
+     * @param float $grandTotal
+     * @param float $subtotal
+     * @param DataObject[] $items
+     * @return array<string, mixed>
+     */
+    private function collectGiftCardQuote(
+        bool $payGiftCards,
+        float $maxShare,
+        float $grandTotal,
+        float $subtotal,
+        array $items
+    ): array {
+        $points = $this->createStub(Points::class);
+        $points->method('getBalance')->willReturn(20000);
+        $points->method('getPointValue')->willReturn(0.01);
+        $points->method('getMaxShareOfSubtotal')->willReturn($maxShare);
+        $points->method('canPayGiftCards')->willReturn($payGiftCards);
+        $priceCurrency = $this->createStub(PriceCurrencyInterface::class);
+        $priceCurrency->method('convertAndRound')->willReturnArgument(0);
+        $assignment = $this->createStub(ShippingAssignmentInterface::class);
+        $assignment->method('getItems')->willReturn(['item']);
+
+        $data = ['loyalty_points' => 20000, 'customer_id' => 1];
+        $quote = $this->createStub(Quote::class);
+        $quote->method('getData')->willReturnCallback(fn ($key) => $data[$key] ?? null);
+        $quote->method('setData')->willReturnCallback(function ($key, $value) use (&$data, $quote) {
+            $data[$key] = $value;
+            return $quote;
+        });
+        $quote->method('getAllVisibleItems')->willReturn($items);
+        $total = new Total([], new Json());
+        $total->setBaseGrandTotal($grandTotal)->setGrandTotal($grandTotal)->setBaseSubtotal($subtotal);
+
+        (new QuoteTotal($points, $priceCurrency))->collect($quote, $assignment, $total);
+
+        return $data;
     }
 }

@@ -17,27 +17,30 @@ $back = $block->getData('checkout') ? '<input type="hidden" name="checkout" valu
     <summary class="title list-none flex justify-between items-center gap-2 py-2 font-semibold">
         <strong class="font-semibold"><?= $escaper->escapeHtml(__('Use Loyalty Points')) ?></strong>
     </summary>
-    <form class="mt-2 mb-4" action="<?= $escaper->escapeUrl($block->getUrl('loyalty/cart/apply')) ?>" method="post">
-        <?= /* @noEscape */ $block->getBlockHtml('formkey') . $back ?>
-        <div class="fieldset space-y-2">
-            <label for="loyalty_points" class="label">
-                <?= $escaper->escapeHtml(
-                    __('You have %1 points, worth %2.', $balance, $viewModel->getValue($balance))
-                ) ?>
-            </label>
-            <input type="number" id="loyalty_points" name="loyalty_points" class="input-text form-input w-full"
-                   min="1" max="<?= (int) $balance ?>" value="<?= $used ?: (int) $balance ?>"
-                   <?= $used ? 'disabled' : 'required' ?>>
-            <?php if ($used): ?>
+    <div class="mt-2 mb-4 space-y-2">
+        <form action="<?= $escaper->escapeUrl($block->getUrl('loyalty/cart/apply')) ?>" method="post">
+            <?= /* @noEscape */ $block->getBlockHtml('formkey') . $back ?>
+            <div class="fieldset space-y-2">
+                <label for="loyalty_points" class="label">
+                    <?= $escaper->escapeHtml(
+                        __('You have %1 points, worth %2.', $balance, $viewModel->getValue($balance))
+                    ) ?>
+                </label>
+                <input type="number" id="loyalty_points" name="loyalty_points" class="input-text form-input w-full"
+                       min="1" max="<?= (int) $balance ?>" value="<?= $used ?: (int) $balance ?>" required>
+                <button type="submit" class="action primary btn btn-secondary w-full">
+                    <?= $escaper->escapeHtml(__('Use Loyalty Points')) ?>
+                </button>
+            </div>
+        </form>
+        <?php if ($used): ?>
+            <form action="<?= $escaper->escapeUrl($block->getUrl('loyalty/cart/apply')) ?>" method="post">
+                <?= /* @noEscape */ $block->getBlockHtml('formkey') . $back ?>
                 <input type="hidden" name="remove" value="1">
                 <button type="submit" class="action primary btn btn-secondary w-full">
                     <?= $escaper->escapeHtml(__('Remove Loyalty Points')) ?>
                 </button>
-            <?php else: ?>
-                <button type="submit" class="action primary btn btn-secondary w-full">
-                    <?= $escaper->escapeHtml(__('Use Loyalty Points')) ?>
-                </button>
-            <?php endif; ?>
-        </div>
-    </form>
+            </form>
+        <?php endif; ?>
+    </div>
 </details>

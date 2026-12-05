@@ -20,12 +20,13 @@ A refund can leave a negative balance: when a customer already spent the points 
 
 ## Compatibility
 
-Mage-OS 3.6 and 4.x, and Magento Open Source 2.4.9: all share the Magento 2.4.9 base (`magento/framework` ^103.0.9). PHP 8.3 to 8.5. CI runs the check-extension workflow on the currently supported Mage-OS versions (today Mage-OS 3.6.0 with PHP 8.4; Mage-OS 4.0 joins once the check-extension actions know it); developed on Mage-OS 4.0.0 with PHP 8.5. REST and GraphQL: see [API](#api); written from core's contracts and unit-tested, not run on a store.
+Mage-OS 4.0, PHP 8.3 to 8.5. CI runs the check-extension workflow on the currently supported Mage-OS versions (today Mage-OS 4.0.0 with PHP 8.5); developed on Mage-OS 4.0.0 with PHP 8.5, unit tests and static analysis also run on PHP 8.3 and 8.4. Mage-OS 3.6 and Magento Open Source 2.4.9 share the same Magento 2.4.9 base (`magento/framework` ^103.0.9): the module still installs on them, but is no longer tested there. REST and GraphQL: see [API](#api); written from core's contracts and unit-tested, points on a cart run on Mage-OS 4.0.0.
 
 - **Luma** (theme and checkout): supported; 1.0 was run in a browser on Mage-OS 4.0.0, the changes of 1.1 were not run in a store. Its *Check Out with Multiple Addresses* does not use points: the orders are placed at their full total and no point is spent.
 - **Hyvä Theme**: supported; 1.0 was run on the Hyvä default theme 1.5, the changes of 1.1 were not run in a store. The cart total line follows the default theme's own templates (inline Alpine expressions): it was not run on the Hyvä CSP theme.
 - **Hyvä Checkout**: written from the layouts used by `mage-os/module-gift-card`, not run (no licensed install): check it on yours. See [Checkouts](#checkouts).
-- **Loki Checkout**: written from the layouts `mage-os/module-gift-card` runs on Loki Checkout 2.8, not run with this module: check it on yours. See [Checkouts](#checkouts).
+- **Loki Checkout**: written from the layouts `mage-os/module-gift-card` runs on Loki Checkout 2.8; the points form (use, change, cap) was run on Loki Checkout on Mage-OS 4.0.0, an order placed with points was not: check it on yours. See [Checkouts](#checkouts).
+- Unreleased: the cart form keeps its field once points are used (one template for the Luma and Hyvä cart, Hyvä Checkout and Loki Checkout). Run on the Hyvä cart and Loki Checkout on Mage-OS 4.0.0, with `mage-os/module-gift-card` installed; not run on Luma nor Hyvä Checkout. *Pay for Gift Cards with Points* applies in the quote total every checkout goes through.
 - 1.2 (rates by website and customer group, spending caps, expiry and its e-mail, REST and GraphQL) changes no template: the caps and rates apply in the quote total every checkout goes through, the e-mail is a core e-mail template. Written and unit-tested, not run in a store.
 - **Elasticsuite**: nothing to integrate. The module touches neither search, product lists nor product attributes.
 
@@ -49,6 +50,7 @@ bin/magento setup:upgrade
 | Rates by Customer Group | empty | Website | Rows of customer group, points earned per currency unit and value of one point. A row replaces the two rates above for that group; an empty cell keeps the rate above. Guests are not listed: they neither earn nor spend points. |
 | Maximum Points per Order | 0 | Website | Most points one order can use. Empty or 0: no limit. |
 | Maximum Share of Subtotal (%) | 0 | Website | Most of the order subtotal, before discounts, that points can pay. Empty or 0: no limit. |
+| Pay for Gift Cards with Points | Yes | Website | No: gift card products are left out of the amount points can pay, and of the subtotal *Maximum Share of Subtotal* applies to. A gift card product is one whose attribute `is_giftcard` (added by `mage-os/module-gift-card`) is set: without that module, this setting has no effect. |
 
 Rates and caps are read for the website of the order, then for the customer group of the order or cart; a website without its own value uses the default one. Points earned are computed when the invoice is paid, at the rate of that day; points spent are given back on cancellations and refunds by amount, so a later change of rate does not change them.
 
@@ -99,7 +101,7 @@ mutation { removeLoyaltyPointsFromCart(input: {cart_id: "…"}) { cart { applied
 
 The cart must be the logged-in customer's own; any other cart is reported as not found. `Magento_Webapi`, `Magento_QuoteGraphQl` and `Magento_CustomerGraphQl` are not required by the module: the routes and fields exist when they are installed.
 
-Not verified on a store: the routes and the schema were written from core's contracts and unit-tested, not called. Check on yours: a customer token reads the balance, puts and deletes points on its cart, and gets no other customer's cart.
+Partly verified on a store (Mage-OS 4.0.0): putting points on a cart through REST and GraphQL caps them as the cart form does, a call without a token is refused and a customer token gets no other customer's cart. The other routes and fields were written from core's contracts and unit-tested, not called. Check on yours: a customer token reads the balance and deletes points on its cart.
 
 ## Admin
 
@@ -125,7 +127,7 @@ Points chosen in the cart are kept through any checkout, and spent when the orde
 - **Hyvä Checkout**: the loyalty line is in the price summary, with the *Use Loyalty Points* form under it.
 - **Loki Checkout**: the loyalty line is in the sidebar totals, with the *Use Loyalty Points* form after the coupon code.
 
-In Hyvä Checkout and Loki Checkout the form is the cart's, posted as a plain form: using or removing points reloads the checkout, on the same step. Neither checkout is required by the module. Both integrations were written from their layouts and not run: check on yours that the line shows in the totals, that the form applies and removes points and comes back to the same step, and that an order placed with points spends them.
+In Hyvä Checkout and Loki Checkout the form is the cart's, posted as a plain form: using, changing or removing points reloads the checkout, on the same step. Once points are used, the field keeps their number and can be changed, next to the button that removes them. Neither checkout is required by the module. Both integrations were written from their layouts; on Loki Checkout the form was run (points used, changed, capped), Hyvä Checkout was not run. Check on yours that the line shows in the totals, that the form applies and removes points and comes back to the same step, and that an order placed with points spends them.
 
 On Hyvä, the module's templates use Tailwind classes: rebuild the theme's styles after installing or updating it (the module registers itself for Hyvä's Tailwind compilation).
 
@@ -139,7 +141,7 @@ Guests neither earn nor spend points.
 
 ## Troubleshooting
 
-- **Fewer points used than asked for**: the balance, *Maximum Points per Order*, *Maximum Share of Subtotal* or the grand total capped them; the cart says how many are used.
+- **Fewer points used than asked for**: the balance, *Maximum Points per Order*, *Maximum Share of Subtotal*, gift card products with *Pay for Gift Cards with Points* set to No, or the grand total capped them; the cart says how many are used.
 - **Points do not expire / no warning e-mail**: Magento cron is not running, or *Points Lifetime* (or *Warning E-mail*) is 0. Errors are in `var/log/system.log` ("Loyalty points expiry failed").
 
 - **No points after an order**: points are earned on the invoice, not on order placement, and only for logged-in customers.

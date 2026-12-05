@@ -38,6 +38,7 @@ class Quote extends AbstractTotal
      *
      * The amount is rounded down to cents, so the points kept never exceed those asked for, even when one
      * point is worth less than a cent. The share of the subtotal is taken on the subtotal before discounts.
+     * When points may not pay for gift cards, gift card products count in neither the grand total nor the subtotal.
      *
      * @param QuoteModel $quote
      * @param ShippingAssignmentInterface $shippingAssignment
@@ -61,13 +62,11 @@ class Quote extends AbstractTotal
             $points = max(0, min($points, $this->points->getBalance((int) $quote->getData('customer_id'))));
             $maxPoints = $this->points->getMaxPointsPerOrder($storeId);
             $points = $maxPoints > 0 ? min($points, $maxPoints) : $points;
-            $baseAmount = min(
-                floor(round($points * $value * 100, 4)) / 100,
-                max(0.0, (float) $total->getBaseGrandTotal())
-            );
+            [$payable, $subtotal] = $this->getPayable($quote, $total);
+            $baseAmount = min(floor(round($points * $value * 100, 4)) / 100, max(0.0, $payable));
             $maxShare = $this->points->getMaxShareOfSubtotal($storeId);
             if ($maxShare > 0) {
-                $baseAmount = min($baseAmount, floor(round((float) $total->getBaseSubtotal() * $maxShare, 4)) / 100);
+                $baseAmount = min($baseAmount, floor(round(max(0.0, $subtotal) * $maxShare, 4)) / 100);
             }
             $points = (int) ceil(round($baseAmount / $value, 4));
         }
@@ -81,6 +80,32 @@ class Quote extends AbstractTotal
         $quote->setData('loyalty_points', $baseAmount > 0 ? $points : null);
         $quote->setData('base_loyalty_amount', $baseAmount)->setData('loyalty_amount', $amount);
         return $this;
+    }
+
+    /**
+     * Base grand total and base subtotal points can pay: without gift card products when points may not pay them.
+     *
+     * @param QuoteModel $quote
+     * @param Total $total
+     * @return array{0: float, 1: float}
+     */
+    private function getPayable(QuoteModel $quote, Total $total): array
+    {
+        $payable = (float) $total->getBaseGrandTotal();
+        $subtotal = (float) $total->getBaseSubtotal();
+        if ($this->points->canPayGiftCards((int) $quote->getStoreId())) {
+            return [$payable, $subtotal];
+        }
+        foreach ($quote->getAllVisibleItems() as $item) {
+            // the attribute of mage-os/module-gift-card, read as its own total does; absent without that module
+            if ($item->getProduct()->getData('is_giftcard')) {
+                // row_total_incl_tax carries the tax before the discount, not what the line weighs in the grand total
+                $payable -= (float) $item->getBaseRowTotal() + (float) $item->getBaseTaxAmount()
+                    + (float) $item->getBaseDiscountTaxCompensationAmount() - (float) $item->getBaseDiscountAmount();
+                $subtotal -= (float) $item->getBaseRowTotal();
+            }
+        }
+        return [$payable, $subtotal];
     }
 
     /**
