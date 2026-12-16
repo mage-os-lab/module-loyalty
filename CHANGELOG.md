@@ -2,7 +2,11 @@
 
 All notable changes to this module are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.0] - 2026-12-16
+
+Points can be kept from paying for gift cards, and the cart form lets customers change the points they use.
+
+Upgrade: the update adds an index to the points ledger.
 
 ### Added
 
