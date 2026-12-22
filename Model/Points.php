@@ -275,14 +275,15 @@ class Points
      *
      * @param int $customerId
      * @param string $orderNumber
+     * @param string|null $before UTC date, "Y-m-d H:i:s": only if they were spent before it
      */
-    public function unspend(int $customerId, string $orderNumber): void
+    public function unspend(int $customerId, string $orderNumber, ?string $before = null): void
     {
         $this->resource->getConnection()->delete($this->table(), [
             'customer_id = ?' => $customerId,
             'type = ?' => self::SPEND,
             'order_number = ?' => $orderNumber,
-        ]);
+        ] + ($before === null ? [] : ['created_at < ?' => $before]));
     }
 
     /**

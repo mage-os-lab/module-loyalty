@@ -37,6 +37,13 @@ class ObserversTest extends TestCase
     private array $ledger = [];
 
     /**
+     * Whether the entries of the ledger were written more than an hour ago.
+     *
+     * @var bool
+     */
+    private bool $longAgo = false;
+
+    /**
      * A paid invoice earns floor(grand total × rate) points once it is saved, and only once.
      */
     public function testPaidInvoiceEarnsPointsOnceItIsSaved(): void
@@ -158,6 +165,7 @@ class ObserversTest extends TestCase
 
         $this->assertSame(['spend|100|0' => -500], $this->ledger);
         $this->assertSame([500, 5.0], [$order->getData('loyalty_points'), $order->getData('base_loyalty_amount')]);
+        $this->assertTrue($order->getData(Redeem::SPENT));
     }
 
     /**
@@ -177,6 +185,7 @@ class ObserversTest extends TestCase
             $this->fail('The order should be refused.');
         } catch (LocalizedException) {
             $this->assertNull($order->getData('loyalty_points'));
+            $this->assertNull($order->getData(Redeem::SPENT));
         }
     }
 
@@ -186,9 +195,40 @@ class ObserversTest extends TestCase
     public function testFailedCheckoutForgetsThePointsSpent(): void
     {
         $this->ledger = ['spend|100|0' => -500];
+        $order = $this->order([Redeem::SPENT => true]);
+
+        $this->restore()->execute(new Observer(['order' => $order, 'quote' => new DataObject()]));
+
+        $this->assertSame([], $this->ledger);
+    }
+
+    /**
+     * Two requests for one cart have the same order number: the one that fails leaves the points of the other,
+     * whose order is still being placed.
+     */
+    public function testFailedCheckoutLeavesThePointsAnotherRequestSpent(): void
+    {
+        $this->ledger = ['spend|100|0' => -500];
 
         $this->restore()->execute(new Observer(['order' => $this->order(), 'quote' => new DataObject()]));
 
+        $this->assertSame(['spend|100|0' => -500], $this->ledger);
+    }
+
+    /**
+     * Points spent long ago for an order that does not exist (the request died) are forgotten by the retry that
+     * they made fail, so that the next one can spend them.
+     */
+    public function testPointsSpentByARequestThatDiedAreForgotten(): void
+    {
+        $this->longAgo = true;
+        $failure = new Observer(['order' => $this->order(), 'quote' => new DataObject()]);
+
+        $this->ledger = ['spend|100|0' => -500];
+        $this->restore('5')->execute($failure);
+        $this->assertSame(['spend|100|0' => -500], $this->ledger, 'The order exists: it is paid with the points.');
+
+        $this->restore()->execute($failure);
         $this->assertSame([], $this->ledger);
     }
 
@@ -199,7 +239,7 @@ class ObserversTest extends TestCase
     public function testFailureAfterTheOrderWasSavedGivesNothingBack(): void
     {
         $this->ledger = ['spend|100|0' => -500];
-        $order = $this->order(['loyalty_points' => 500, 'base_loyalty_amount' => 5.0]);
+        $order = $this->order(['loyalty_points' => 500, 'base_loyalty_amount' => 5.0, Redeem::SPENT => true]);
         $order->method('getId')->willReturn(5);
 
         $this->restore('5')->execute(new Observer(['order' => $order, 'quote' => new DataObject()]));
@@ -331,9 +371,13 @@ class ObserversTest extends TestCase
             fn (int $customerId, int $points, string $type, array $entry = []): bool
                 => $spendSucceeds && $add($customerId, -$points, $type, $entry)
         );
-        $points->method('unspend')->willReturnCallback(function (int $customerId, string $number): void {
-            unset($this->ledger['spend|' . $number . '|0']);
-        });
+        $points->method('unspend')->willReturnCallback(
+            function (int $customerId, string $number, ?string $before = null): void {
+                if ($before === null || $this->longAgo) {
+                    unset($this->ledger['spend|' . $number . '|0']);
+                }
+            }
+        );
         $points->method('getOrderPoints')->willReturnCallback(function (int $customerId, string $number): array {
             $sums = [];
             foreach ($this->ledger as $key => $value) {
@@ -350,7 +394,7 @@ class ObserversTest extends TestCase
     /**
      * Order "100" of the customer (null for a guest).
      *
-     * @param array<string, int|float> $data
+     * @param array<string, int|float|bool> $data
      * @param int|null $customerId
      * @param Invoice[] $invoices
      * @param float $invoiced base total invoiced

@@ -25,6 +25,11 @@ class Restore implements ObserverInterface
     public const SPENT = [Points::SPEND => 1, Points::RETURN => 1, Points::REFUND => 1];
 
     /**
+     * Seconds after which points spent for an order that is still not saved belong to a request that died.
+     */
+    private const ABANDONED = 3600;
+
+    /**
      * @param Points $points
      * @param OrderResource $orderResource
      */
@@ -56,10 +61,7 @@ class Restore implements ObserverInterface
             return;
         }
         if ($observer->getData('quote')) {
-            // core also reports a failure that comes after the order was saved: the order stays, paid with points
-            if (!$order->getId() || !$this->isSaved($order)) {
-                $this->points->unspend($customerId, $number);
-            }
+            $this->forget($order, $customerId, $number);
             return;
         }
         $orderAmount = (float) $order->getData('base_loyalty_amount');
@@ -81,17 +83,42 @@ class Restore implements ObserverInterface
     }
 
     /**
-     * Whether the order is really in the database: a save that failed can leave an ID on the object.
+     * Forget the points spent for an order that could not be placed.
+     *
+     * Two requests can place an order with the same number: PayPal Express reserves it on the cart, and the
+     * customer can come back from PayPal in two browsers. The one that fails must leave the points the other
+     * one has just spent. Unless they were spent long ago for an order that does not exist: that request died,
+     * and as long as its entry is there, no retry can spend points under this number.
      *
      * @param Order $order
+     * @param int $customerId
+     * @param string $number
      */
-    private function isSaved(Order $order): bool
+    private function forget(Order $order, int $customerId, string $number): void
+    {
+        if ($order->getData(Redeem::SPENT)) {
+            // core also reports a failure that comes after the order was saved: the order stays, paid with points
+            if (!$order->getId() || !$this->isSaved('entity_id', (string) $order->getId())) {
+                $this->points->unspend($customerId, $number);
+            }
+        } elseif (!$this->isSaved('increment_id', $number)) {
+            $this->points->unspend($customerId, $number, gmdate('Y-m-d H:i:s', time() - self::ABANDONED));
+        }
+    }
+
+    /**
+     * Whether the order is really in the database: a save that failed can leave an ID on the object.
+     *
+     * @param string $field
+     * @param string $value
+     */
+    private function isSaved(string $field, string $value): bool
     {
         $connection = $this->orderResource->getConnection();
         return $connection && $connection->fetchOne(
             $connection->select()
                 ->from($this->orderResource->getMainTable(), 'entity_id')
-                ->where('entity_id = ?', $order->getId())
+                ->where($field . ' = ?', $value)
         );
     }
 }
