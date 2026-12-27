@@ -2,7 +2,11 @@
 
 All notable changes to this module are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.0] - 2026-12-27
+
+Security release: completing PayPal Express for one cart in two browsers no longer gives the points back while the order keeps its discount. Points can also be kept from paying for gift cards, and the cart form lets customers change the points they use.
+
+Upgrade: the update adds an index to the points ledger.
 
 ### Added
 
@@ -16,7 +20,7 @@ All notable changes to this module are documented here. The format follows [Keep
 
 - Cart and checkout form, REST, GraphQL: when no point can be used on a cart (a cart of gift cards only with *Pay for Gift Cards with Points* set to No, a total of zero), the message is "No loyalty points can be used on this cart." instead of "You have no loyalty points to use.", shown even to a customer with points.
 
-- An order placed twice at the same moment for one cart (PayPal Express completed in two browsers) keeps its points spent. The request that failed gave back the points of the one that succeeded: the order kept its discount, and the customer the points.
+- An order placed twice at the same moment for one cart (PayPal Express completed in two browsers) keeps its points spent. The request that failed gave back the points of the one that succeeded: the order kept its discount, and the customer the points ([GHSA-3v3h-c4v3-j5x4](https://github.com/mage-os-lab/module-loyalty/security/advisories/GHSA-3v3h-c4v3-j5x4)).
 
 ### Changed
 
@@ -24,7 +28,7 @@ All notable changes to this module are documented here. The format follows [Keep
 
 ### Compatibility
 
-- CI runs on Mage-OS 4.0.0 instead of 3.6.0: the module still installs on Mage-OS 3.6 and Magento Open Source 2.4.9, but is no longer tested there. PHP 8.3 to 8.5, as before. Development tools: PHPUnit 12 or 13.4 depending on the PHP version, Magento Coding Standard 42, phpstan-magento 0.45, check-extension actions 9.1.0.
+- CI runs on Mage-OS 4.2.0 instead of 3.6.0: the module still installs on Mage-OS 3.6 and Magento Open Source 2.4.9, but is no longer tested there. PHP 8.3 to 8.5, as before. Development tools: PHPUnit 12 or 13.4 depending on the PHP version, Magento Coding Standard 42, phpstan-magento 0.45, check-extension actions 9.5.0.
 
 ## [1.2.0] - 2026-11-28
 
