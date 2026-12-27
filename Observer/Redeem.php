@@ -18,6 +18,11 @@ use Magento\Framework\Exception\LocalizedException;
  */
 class Redeem implements ObserverInterface
 {
+    /**
+     * Set on the order whose own request spent the points: only this request may forget them.
+     */
+    public const SPENT = 'mageos_loyalty_spent';
+
     private const PENDING = 'mageos_loyalty_pending';
 
     /**
@@ -59,6 +64,6 @@ class Redeem implements ObserverInterface
             throw new LocalizedException(__('Your loyalty points balance has changed. Please review your cart.'));
         }
         unset($pending['customer_id']);
-        $order->addData($pending);
+        $order->addData($pending + [self::SPENT => true]);
     }
 }
