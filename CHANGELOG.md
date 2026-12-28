@@ -16,6 +16,8 @@ All notable changes to this module are documented here. The format follows [Keep
 
 - Cart and checkout form, REST, GraphQL: when no point can be used on a cart (a cart of gift cards only with *Pay for Gift Cards with Points* set to No, a total of zero), the message is "No loyalty points can be used on this cart." instead of "You have no loyalty points to use.", shown even to a customer with points.
 
+- An order placed twice at the same moment for one cart (PayPal Express completed in two browsers) keeps its points spent. The request that failed gave back the points of the one that succeeded: the order kept its discount, and the customer the points.
+
 ### Changed
 
 - The nightly expiry job only handles customers who really have points to expire, instead of every customer with an old earning and a positive balance, and a new index on the points ledger speeds up the job and the balance.

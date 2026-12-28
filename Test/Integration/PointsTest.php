@@ -50,6 +50,8 @@ class PointsTest extends TestCase
         $this->assertTrue($points->spend($customerId, 30, Points::SPEND, ['order_number' => '2']));
         $this->assertSame(90, $points->getBalance($customerId));
 
+        $points->unspend($customerId, '2', gmdate('Y-m-d H:i:s', time() - 3600));
+        $this->assertSame(90, $points->getBalance($customerId), 'Spent a moment ago, not an hour ago.');
         $points->unspend($customerId, '2');
         $this->assertTrue($points->spend($customerId, 30, Points::SPEND, ['order_number' => '2']));
         $this->assertSame([Points::SPEND => -30], $points->getOrderPoints($customerId, '2'));
