@@ -72,3 +72,4 @@ Order,Order
 "The number of loyalty points cannot be negative.","The number of loyalty points cannot be negative."
 "Pay for Gift Cards with Points","Pay for Gift Cards with Points"
 "No: gift card products (attribute is_giftcard of mage-os/module-gift-card) are left out of the amount points can pay and of the subtotal the share above applies to. Without that module, this setting has no effect.","No: gift card products (attribute is_giftcard of mage-os/module-gift-card) are left out of the amount points can pay and of the subtotal the share above applies to. Without that module, this setting has no effect."
+"%1 loyalty points were used on this order. The new order will not use them: when you submit it, this order is canceled and the points go back to the customer.","%1 loyalty points were used on this order. The new order will not use them: when you submit it, this order is canceled and the points go back to the customer."
