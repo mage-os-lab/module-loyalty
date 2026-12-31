@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace MageOS\Loyalty\Test\Unit;
 
 use MageOS\Loyalty\Model\CartPoints;
+use MageOS\Loyalty\Model\Points;
 use MageOS\Loyalty\Model\Resolver\CartLoyaltyPoints;
 use Magento\Authorization\Model\UserContextInterface;
 use Magento\Framework\Exception\InputException;
@@ -33,7 +34,7 @@ class CartPointsTest extends TestCase
         [$quote, $repository] = $this->cart();
 
         try {
-            (new CartPoints($repository))->apply($quote, -50);
+            (new CartPoints($repository, $this->createStub(Points::class)))->apply($quote, -50);
             $this->fail('Negative points were accepted.');
         } catch (InputException $e) {
             $this->assertSame(self::MESSAGE, $e->getMessage());
@@ -71,7 +72,8 @@ class CartPointsTest extends TestCase
 
         $this->expectException(GraphQlInputException::class);
         $this->expectExceptionMessage(self::MESSAGE);
-        (new CartLoyaltyPoints(new CartPoints($repository), $repository, $masked))->resolve(
+        $cartPoints = new CartPoints($repository, $this->createStub(Points::class));
+        (new CartLoyaltyPoints($cartPoints, $repository, $masked))->resolve(
             $field,
             $context,
             $this->createStub(ResolveInfo::class),
@@ -101,7 +103,7 @@ class CartPointsTest extends TestCase
         $repository = $this->createMock(CartRepositoryInterface::class);
         $repository->expects($this->once())->method('save')->with($quote);
 
-        $this->assertSame(341, (new CartPoints($repository))->apply($quote, 342));
+        $this->assertSame(341, (new CartPoints($repository, $this->createStub(Points::class)))->apply($quote, 342));
         $this->assertSame(341, $quote->getData('loyalty_points'));
     }
 
@@ -123,7 +125,8 @@ class CartPointsTest extends TestCase
         (new \ReflectionProperty(Quote::class, 'totalsCollector'))->setValue($quote, $collector);
 
         $this->expectExceptionMessage('No loyalty points can be used on this cart.');
-        (new CartPoints($this->createStub(CartRepositoryInterface::class)))->apply($quote, 100);
+        $repository = $this->createStub(CartRepositoryInterface::class);
+        (new CartPoints($repository, $this->createStub(Points::class)))->apply($quote, 100);
     }
 
     /**

@@ -15,6 +15,9 @@
             <argument name="identifierName" xsi:type="string">entry_id</argument>
         </arguments>
     </type>
+    <type name="Magento\Checkout\Api\PaymentInformationManagementInterface">
+        <plugin name="mageos_loyalty_check_balance" type="MageOS\Loyalty\Plugin\CheckBalance"/>
+    </type>
     <type name="Magento\Quote\Model\Cart\TotalsConverter">
         <plugin name="mageos_loyalty_grand_total_last" type="MageOS\Loyalty\Plugin\GrandTotalLast"/>
     </type>
