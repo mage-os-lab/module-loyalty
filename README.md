@@ -146,6 +146,7 @@ Guests neither earn nor spend points.
 
 - **No points after an order**: points are earned on the invoice, not on order placement, and only for logged-in customers.
 - **"Your loyalty points balance has changed" at checkout**: the balance was spent in another order meanwhile; the customer must choose the points again.
+- **"points given back to customer …, order … was never saved"** in `var/log/system.log`: the points were spent on an order whose request died before the order was saved (PHP killed, server restart). The hourly cron job `mageos_loyalty_give_back_orphans` removed the *Spent* entry, so the customer has the points again. It looks at the points spent in the last 7 days, more than an hour ago. Nothing to do.
 - **Negative balance**: a refund took back points the customer had already spent. See the note under the feature list.
 - **Entries of type *Adjustment* with a comment like "Order #000000012" after updating from 1.0**: the entry's text did not match the module's translations (the store changed them), so it kept its text. Refunds and cancellations of such an order give back prorated points, as 1.0 did.
 
