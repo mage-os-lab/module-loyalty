@@ -5,6 +5,7 @@ namespace MageOS\Loyalty\Model;
 
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\ResourceConnection;
+use Magento\Framework\DB\Sql\Expression;
 use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Store\Model\ScopeInterface;
 use Throwable;
@@ -284,6 +285,28 @@ class Points
             'type = ?' => self::SPEND,
             'order_number = ?' => $orderNumber,
         ] + ($before === null ? [] : ['created_at < ?' => $before]));
+    }
+
+    /**
+     * Orders that points were spent on between two dates, to check that they exist.
+     *
+     * @param string $from UTC
+     * @param string $to UTC
+     * @return array<int, array{customer_id: string, order_number: string, points: string}> points: spent, positive
+     */
+    public function getSpendsBetween(string $from, string $to): array
+    {
+        $connection = $this->resource->getConnection();
+        return $connection->fetchAll(
+            $connection->select()
+                ->from($this->table(), ['customer_id', 'order_number', 'points' => new Expression('-SUM(points)')])
+                ->where('type = ?', self::SPEND)
+                // points spent without an order number cannot be matched to an order: they are never given back
+                ->where("order_number <> ''")
+                ->where('created_at >= ?', $from)
+                ->where('created_at < ?', $to)
+                ->group(['customer_id', 'order_number'])
+        );
     }
 
     /**
