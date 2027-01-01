@@ -17,7 +17,7 @@ use Psr\Log\LoggerInterface;
  *
  * Only an order number that is in no order at all, an hour after the points were spent, is given back: saving an order
  * takes seconds. An order that exists is never touched, whatever its state; its cancellation and credit memos give the
- * points back.
+ * points back. Neither is an order that was deleted after its points were given back.
  */
 class GiveBackOrphans
 {
@@ -59,6 +59,11 @@ class GiveBackOrphans
             foreach ($spends as $spend) {
                 $number = (string) $spend['order_number'];
                 if (isset($saved[strtolower($number)])) {
+                    continue;
+                }
+                // an order with any other entry (returned, refunded, earned) was saved once, and deleted since
+                $entries = $this->points->getOrderPoints((int) $spend['customer_id'], $number);
+                if (array_diff_key($entries, [Points::SPEND => 1])) {
                     continue;
                 }
                 $this->points->unspend((int) $spend['customer_id'], $number, $before);

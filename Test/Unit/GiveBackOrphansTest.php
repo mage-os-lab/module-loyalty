@@ -38,6 +38,22 @@ class GiveBackOrphansTest extends TestCase
     }
 
     /**
+     * An order that got its points back and was deleted since does not get them twice.
+     */
+    public function testPointsOfADeletedOrderAreNotGivenBackTwice(): void
+    {
+        $points = $this->createMock(Points::class);
+        $points->expects($this->once())->method('getSpendsBetween')
+            ->willReturn([['customer_id' => '8', 'order_number' => '000000002', 'points' => '3000']]);
+        $points->expects($this->once())->method('getOrderPoints')->with(8, '000000002')
+            ->willReturn([Points::SPEND => -3000, Points::RETURN => 3000]);
+        $points->expects($this->never())->method('unspend');
+        $logger = $this->createStub(LoggerInterface::class);
+
+        (new GiveBackOrphans($points, $this->orders([]), $this->lock(true), $logger))->execute();
+    }
+
+    /**
      * When the orders cannot be read, nothing is given back.
      */
     public function testNothingIsGivenBackWhenTheOrdersCannotBeRead(): void

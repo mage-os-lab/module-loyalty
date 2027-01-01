@@ -31,6 +31,11 @@
             <column name="points"/>
             <column name="expiry_announced_at"/>
         </index>
+        <!-- the hourly look for points spent on orders that were never saved -->
+        <index referenceId="MAGEOS_LOYALTY_POINTS_TYPE_CREATED_AT" indexType="btree">
+            <column name="type"/>
+            <column name="created_at"/>
+        </index>
         <constraint xsi:type="foreign" referenceId="MAGEOS_LOYALTY_POINTS_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID"
                     table="mageos_loyalty_points" column="customer_id"
                     referenceTable="customer_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
