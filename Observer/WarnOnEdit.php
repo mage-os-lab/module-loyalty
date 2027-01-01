@@ -32,11 +32,14 @@ class WarnOnEdit implements ObserverInterface
         $order = $observer->getData('order');
         $used = (float) $order->getData('base_loyalty_amount') > 0 ? (int) $order->getData('loyalty_points') : 0;
         if ($used > 0 && !$order->getData('reordered')) {
-            $this->messageManager->addWarningMessage((string) __(
-                '%1 loyalty points were used on this order. The new order will not use them: '
-                . 'when you submit it, this order is canceled and the points go back to the customer.',
-                $used
-            ));
+            // Observer\Restore gives nothing back without a customer account (deleted since the order)
+            $this->messageManager->addWarningMessage((string) ($order->getData('customer_id')
+                ? __(
+                    '%1 loyalty points were used on this order. The new order will not use them: '
+                    . 'when you submit it, this order is canceled and the points go back to the customer.',
+                    $used
+                )
+                : __('%1 loyalty points were used on this order. The new order will not use them.', $used)));
         }
     }
 }

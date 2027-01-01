@@ -29,10 +29,24 @@ class WarnOnEditTest extends TestCase
         $messages->expects($this->exactly($warnings))->method('addWarningMessage')
             ->with($this->stringContains('30'));
         $order = new DataObject([
+            'customer_id' => 7,
             'loyalty_points' => $used,
             'base_loyalty_amount' => $used / 100,
             'reordered' => $reordered,
         ]);
+
+        (new WarnOnEdit($messages))->execute(new Observer(['order' => $order]));
+    }
+
+    /**
+     * Without a customer account nothing is given back: the warning does not say so.
+     */
+    public function testPointsAreNotPromisedBackWithoutACustomerAccount(): void
+    {
+        $messages = $this->createMock(ManagerInterface::class);
+        $messages->expects($this->once())->method('addWarningMessage')
+            ->with('30 loyalty points were used on this order. The new order will not use them.');
+        $order = new DataObject(['customer_id' => null, 'loyalty_points' => 30, 'base_loyalty_amount' => 0.3]);
 
         (new WarnOnEdit($messages))->execute(new Observer(['order' => $order]));
     }
