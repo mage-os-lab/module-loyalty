@@ -15,9 +15,30 @@ class CartPoints
 {
     /**
      * @param CartRepositoryInterface $quoteRepository
+     * @param Points $points
      */
-    public function __construct(private readonly CartRepositoryInterface $quoteRepository)
+    public function __construct(
+        private readonly CartRepositoryInterface $quoteRepository,
+        private readonly Points $points
+    ) {
+    }
+
+    /**
+     * Refuse the cart when the customer no longer has the points its last totals use.
+     *
+     * The totals are collected again and saved: the customer who reviews the cart sees what is left to pay.
+     *
+     * @param Quote $quote
+     * @throws LocalizedException
+     */
+    public function checkBalance(Quote $quote): void
     {
+        $customerId = (int) $quote->getData('customer_id');
+        $points = (float) $quote->getData('base_loyalty_amount') > 0 ? (int) $quote->getData('loyalty_points') : 0;
+        if ($customerId && $points > 0 && $points > $this->points->getBalance($customerId)) {
+            $this->quoteRepository->save($quote->setTotalsCollectedFlag(false)->collectTotals());
+            throw new LocalizedException(__('Your loyalty points balance has changed. Please review your cart.'));
+        }
     }
 
     /**
